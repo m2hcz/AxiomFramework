@@ -1,0 +1,7200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4">
+	<External>null</External>
+	<External>nil</External>
+	<Item class="Folder" referent="RBX0">
+		<Properties>
+			<string name="Name">AxiomFramework</string>
+		</Properties>
+		<Item class="Folder" referent="RBX1">
+			<Properties>
+				<string name="Name">ReplicatedStorage</string>
+			</Properties>
+			<Item class="ModuleScript" referent="RBX2">
+				<Properties>
+					<string name="Name">Axiom</string>
+					<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+--[[
+	Axiom Framework
+	A lightweight, modular Roblox runtime by m2hcz.
+]]
+
+-- Main
+
+local _runtimes = {}
+
+local Axiom = {
+	Name = "Axiom",
+	Version = "1.0.0",
+	ProtocolVersion = 1,
+}
+
+-- Public Methods
+
+function Axiom.GetVersion()
+	return Axiom.Version
+end
+
+function Axiom.RegisterRuntime(_name, _kernel)
+	assert(type(_name) == "string" and _name ~= "", "Runtime name is required")
+	assert(_runtimes[_name] == nil, "Runtime already registered: " .. _name)
+	_runtimes[_name] = _kernel
+	return _kernel
+end
+
+function Axiom.GetRuntime(_name)
+	return _runtimes[_name or "Default"]
+end
+
+return table.freeze(Axiom)
+]]></ProtectedString>
+				</Properties>
+				<Item class="Folder" referent="RBX3">
+					<Properties>
+						<string name="Name">Definitions</string>
+					</Properties>
+					<Item class="ModuleScript" referent="RBX4">
+						<Properties>
+							<string name="Name">DataTemplate</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+--[[
+	Change this template before publishing your experience.
+	Existing profiles are reconciled against it when loaded.
+]]
+
+return table.freeze({
+	Version = 1,
+	Data = {
+		Settings = {
+			MusicEnabled = true,
+			SfxEnabled = true,
+		},
+		Statistics = {
+			Playtime = 0,
+			SessionCount = 0,
+		},
+	},
+})
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX5">
+						<Properties>
+							<string name="Name">Migrations</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+--[[
+	Migration N transforms data from version N - 1 into version N.
+	Migrations must be deterministic and may not yield.
+
+	Example:
+
+	[2] = function _versionTwo(_data)
+		_data.Coins = _data.LegacyCurrency or 0
+		_data.LegacyCurrency = nil
+		return _data
+	end,
+]]
+
+return table.freeze({})
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX6">
+						<Properties>
+							<string name="Name">Routes</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Imports
+
+local Route = require(script.Parent.Parent.Shared.Network.Route)
+
+--[[
+	Project routes belong here. IDs 1-31 are reserved by Axiom.
+
+	Example:
+
+	local Schema = require(script.Parent.Parent.Shared.Network.Schema)
+
+	return Route.Manifest({
+		SetPreference = Route.ClientEvent(32, Schema.Struct({
+			Key = Schema.String(32, 1),
+			Value = Schema.Boolean,
+		}), {
+			Rate = 5,
+			Burst = 3,
+		}),
+
+		Announcement = Route.ServerEvent(33, Schema.Struct({
+			Message = Schema.String(200, 1),
+		})),
+
+		GetServerClock = Route.Request(34, Schema.Struct({}), Schema.Struct({
+			Now = Schema.Float64,
+		})),
+	})
+]]
+
+return Route.Manifest({})
+]]></ProtectedString>
+						</Properties>
+					</Item>
+				</Item>
+				<Item class="Folder" referent="RBX7">
+					<Properties>
+						<string name="Name">Shared</string>
+					</Properties>
+					<Item class="ModuleScript" referent="RBX8">
+						<Properties>
+							<string name="Name">Config</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local Config = {
+	Runtime = {
+		LoadTimeout = 10,
+		ShutdownTimeout = 25,
+	},
+
+	Network = {
+		FolderName = "_AxiomNetwork",
+		ReliableName = "Reliable",
+		UnreliableName = "Unreliable",
+		ProtocolVersion = 1,
+		MaxPacketBytes = 32 * 1024,
+		MaxUnreliableBytes = 900,
+		RequestTimeout = 8,
+		DefaultRate = 30,
+		DefaultBurst = 15,
+		StrikeDecayPerSecond = 0.35,
+		KickAtStrikeScore = 24,
+		KickOnAbuse = false,
+	},
+
+	Data = {
+		StoreName = "Axiom_PlayerData_v1",
+		KeyPrefix = "Player_",
+		AutoSaveInterval = 60,
+		LockTimeout = 180,
+		LoadAttempts = 6,
+		SaveAttempts = 5,
+		RetryBaseDelay = 1.25,
+		ReleaseTimeout = 20,
+		UseMockInStudio = true,
+		MaximumDepth = 32,
+		MaximumEntries = 100000,
+		MaximumEstimatedBytes = 3.5 * 1024 * 1024,
+	},
+
+	Replication = {
+		FlushRate = 15,
+		MaxOperationsPerPacket = 128,
+		MaxPathDepth = 12,
+	},
+
+	Diagnostics = {
+		Enabled = true,
+		LogLevel = "Info",
+		SampleWindow = 120,
+		ReportInterval = 30,
+		PrintReports = false,
+		RunTestsInStudio = true,
+	},
+}
+
+-- Private Methods
+
+local function _freeze(_value)
+	for _, _child in _value do
+		if type(_child) == "table" and not table.isfrozen(_child) then
+			_freeze(_child)
+		end
+	end
+
+	return table.freeze(_value)
+end
+
+return _freeze(Config)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="Folder" referent="RBX9">
+						<Properties>
+							<string name="Name">Network</string>
+						</Properties>
+						<Item class="ModuleScript" referent="RBX10">
+							<Properties>
+								<string name="Name">Codec</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Constants
+
+local HEADER_SIZE = 8
+
+local VALUE_TAG = table.freeze({
+	Nil = 0,
+	False = 1,
+	True = 2,
+	Number = 3,
+	String = 4,
+	Array = 5,
+	Map = 6,
+	Vector2 = 7,
+	Vector3 = 8,
+	CFrame = 9,
+	Color3 = 10,
+	UDim2 = 11,
+	Buffer = 12,
+})
+
+-- Main
+
+local Codec = {}
+
+-- Private Methods
+
+local function _fail(_path, _message)
+	error(string.format("Codec error at %s: %s", _path, _message), 4)
+end
+
+local function _assertNumber(_value, _path)
+	if type(_value) ~= "number" or _value ~= _value or math.abs(_value) == math.huge then
+		_fail(_path, "expected a finite number")
+	end
+end
+
+local function _assertInteger(_schema, _value, _path)
+	_assertNumber(_value, _path)
+
+	if _value % 1 ~= 0 or _value < _schema.Minimum or _value > _schema.Maximum then
+		_fail(_path, string.format("expected an integer between %s and %s", _schema.Minimum, _schema.Maximum))
+	end
+end
+
+local function _isArray(_value)
+	local _count = 0
+	local _length = #_value
+
+	for _key in _value do
+		if type(_key) ~= "number" or _key % 1 ~= 0 or _key < 1 or _key > _length then
+			return false, 0
+		end
+
+		_count += 1
+	end
+
+	return _count == _length, _length
+end
+
+local function _measureValue(_schema, _value, _path, _depth)
+	if _depth > _schema.MaximumDepth then
+		_fail(_path, "maximum dynamic value depth exceeded")
+	end
+
+	if _value == nil then
+		return 1
+	end
+
+	local _kind = typeof(_value)
+
+	if _kind == "boolean" then
+		return 1
+	elseif _kind == "number" then
+		_assertNumber(_value, _path)
+		return 9
+	elseif _kind == "string" then
+		if #_value > _schema.MaximumStringLength then
+			_fail(_path, "dynamic string is too long")
+		end
+
+		return 3 + #_value
+	elseif _kind == "Vector2" then
+		_assertNumber(_value.X, _path .. ".X")
+		_assertNumber(_value.Y, _path .. ".Y")
+		return 9
+	elseif _kind == "Vector3" then
+		_assertNumber(_value.X, _path .. ".X")
+		_assertNumber(_value.Y, _path .. ".Y")
+		_assertNumber(_value.Z, _path .. ".Z")
+		return 13
+	elseif _kind == "CFrame" then
+		local _components = table.pack(_value:GetComponents())
+
+		for _index = 1, 12 do
+			_assertNumber(_components[_index], string.format("%s[%d]", _path, _index))
+		end
+
+		return 49
+	elseif _kind == "Color3" then
+		_assertNumber(_value.R, _path .. ".R")
+		_assertNumber(_value.G, _path .. ".G")
+		_assertNumber(_value.B, _path .. ".B")
+		return 4
+	elseif _kind == "UDim2" then
+		_assertNumber(_value.X.Scale, _path .. ".X.Scale")
+		_assertNumber(_value.X.Offset, _path .. ".X.Offset")
+		_assertNumber(_value.Y.Scale, _path .. ".Y.Scale")
+		_assertNumber(_value.Y.Offset, _path .. ".Y.Offset")
+		return 17
+	elseif _kind == "buffer" then
+		local _length = buffer.len(_value)
+
+		if _length > _schema.MaximumBufferLength then
+			_fail(_path, "dynamic buffer is too long")
+		end
+
+		return 3 + _length
+	elseif _kind ~= "table" then
+		_fail(_path, "unsupported dynamic value type " .. _kind)
+	end
+
+	local _array, _length = _isArray(_value)
+	local _size = 3
+
+	if _array then
+		if _length > _schema.MaximumEntries then
+			_fail(_path, "dynamic array has too many entries")
+		end
+
+		for _index = 1, _length do
+			_size += _measureValue(_schema, _value[_index], string.format("%s[%d]", _path, _index), _depth + 1)
+		end
+
+		return _size
+	end
+
+	local _count = 0
+
+	for _key, _child in _value do
+		local _keyType = type(_key)
+
+		if _keyType == "string" then
+			if #_key > _schema.MaximumStringLength then
+				_fail(_path, "dynamic map key is too long")
+			end
+
+			_size += 3 + #_key
+		elseif _keyType == "number" then
+			_assertNumber(_key, _path)
+			_size += 9
+		else
+			_fail(_path, "dynamic map keys must be strings or numbers")
+		end
+
+		_count += 1
+		_size += _measureValue(_schema, _child, _path .. "." .. _key, _depth + 1)
+	end
+
+	if _count > _schema.MaximumEntries then
+		_fail(_path, "dynamic map has too many entries")
+	end
+
+	return _size
+end
+
+local function _measure(_schema, _value, _path, _depth)
+	local _kind = _schema.Kind
+
+	if string.find(_kind, "Int", 1, true) then
+		_assertInteger(_schema, _value, _path)
+
+		if _kind == "UInt8" or _kind == "Int8" then
+			return 1
+		elseif _kind == "UInt16" or _kind == "Int16" then
+			return 2
+		end
+
+		return 4
+	elseif _kind == "Float32" then
+		_assertNumber(_value, _path)
+		return 4
+	elseif _kind == "Float64" then
+		_assertNumber(_value, _path)
+		return 8
+	elseif _kind == "Boolean" then
+		if type(_value) ~= "boolean" then
+			_fail(_path, "expected a boolean")
+		end
+
+		return 1
+	elseif _kind == "String" then
+		if type(_value) ~= "string" or #_value < _schema.MinimumLength or #_value > _schema.MaximumLength then
+			_fail(_path, string.format("expected a string with %d-%d bytes", _schema.MinimumLength, _schema.MaximumLength))
+		end
+
+		return 2 + #_value
+	elseif _kind == "Buffer" then
+		if typeof(_value) ~= "buffer" or buffer.len(_value) > _schema.MaximumLength then
+			_fail(_path, "expected a buffer within the configured limit")
+		end
+
+		return 2 + buffer.len(_value)
+	elseif _kind == "Vector2" then
+		if typeof(_value) ~= "Vector2" then
+			_fail(_path, "expected Vector2")
+		end
+
+		_assertNumber(_value.X, _path .. ".X")
+		_assertNumber(_value.Y, _path .. ".Y")
+
+		return 8
+	elseif _kind == "Vector3" then
+		if typeof(_value) ~= "Vector3" then
+			_fail(_path, "expected Vector3")
+		end
+
+		_assertNumber(_value.X, _path .. ".X")
+		_assertNumber(_value.Y, _path .. ".Y")
+		_assertNumber(_value.Z, _path .. ".Z")
+
+		return 12
+	elseif _kind == "CFrame" then
+		if typeof(_value) ~= "CFrame" then
+			_fail(_path, "expected CFrame")
+		end
+
+		local _components = table.pack(_value:GetComponents())
+
+		for _index = 1, 12 do
+			_assertNumber(_components[_index], string.format("%s[%d]", _path, _index))
+		end
+
+		return 48
+	elseif _kind == "Color3" then
+		if typeof(_value) ~= "Color3" then
+			_fail(_path, "expected Color3")
+		end
+
+		_assertNumber(_value.R, _path .. ".R")
+		_assertNumber(_value.G, _path .. ".G")
+		_assertNumber(_value.B, _path .. ".B")
+
+		return 3
+	elseif _kind == "UDim2" then
+		if typeof(_value) ~= "UDim2" then
+			_fail(_path, "expected UDim2")
+		end
+
+		_assertNumber(_value.X.Scale, _path .. ".X.Scale")
+		_assertNumber(_value.X.Offset, _path .. ".X.Offset")
+		_assertNumber(_value.Y.Scale, _path .. ".Y.Scale")
+		_assertNumber(_value.Y.Offset, _path .. ".Y.Offset")
+
+		return 16
+	elseif _kind == "Optional" then
+		return _value == nil and 1 or (1 + _measure(_schema.Inner, _value, _path, _depth + 1))
+	elseif _kind == "Array" then
+		if type(_value) ~= "table" then
+			_fail(_path, "expected an array")
+		end
+
+		local _array, _length = _isArray(_value)
+
+		if not _array or _length < _schema.MinimumLength or _length > _schema.MaximumLength then
+			_fail(_path, "array shape or length is invalid")
+		end
+
+		local _size = 2
+
+		for _index = 1, _length do
+			_size += _measure(_schema.Inner, _value[_index], string.format("%s[%d]", _path, _index), _depth + 1)
+		end
+
+		return _size
+	elseif _kind == "Map" then
+		if type(_value) ~= "table" then
+			_fail(_path, "expected a map")
+		end
+
+		local _count = 0
+		local _size = 2
+
+		for _key, _child in _value do
+			if type(_key) ~= "string" or #_key > _schema.MaximumKeyLength then
+				_fail(_path, "map keys must be bounded strings")
+			end
+
+			_count += 1
+			_size += 2 + #_key
+			_size += _measure(_schema.Value, _child, _path .. "." .. _key, _depth + 1)
+		end
+
+		if _count > _schema.MaximumEntries then
+			_fail(_path, "map has too many entries")
+		end
+
+		return _size
+	elseif _kind == "Struct" then
+		if type(_value) ~= "table" then
+			_fail(_path, "expected a struct table")
+		end
+
+		local _size = 0
+
+		for _, _field in _schema.Fields do
+			_size += _measure(_field.Schema, _value[_field.Name], _path .. "." .. _field.Name, _depth + 1)
+		end
+
+		return _size
+	elseif _kind == "Enum" then
+		if _schema.Lookup[_value] == nil then
+			_fail(_path, "invalid enum value " .. tostring(_value))
+		end
+
+		return _schema.Width
+	elseif _kind == "Value" then
+		return _measureValue(_schema, _value, _path, _depth)
+	end
+
+	_fail(_path, "unknown schema kind " .. tostring(_kind))
+end
+
+local function _writeString(_writer, _value)
+	buffer.writeu16(_writer.Data, _writer.Offset, #_value)
+	_writer.Offset += 2
+	buffer.writestring(_writer.Data, _writer.Offset, _value)
+	_writer.Offset += #_value
+end
+
+local function _writeCFrame(_writer, _value)
+	local _components = table.pack(_value:GetComponents())
+
+	for _index = 1, 12 do
+		buffer.writef32(_writer.Data, _writer.Offset, _components[_index])
+		_writer.Offset += 4
+	end
+end
+
+local _encode
+
+local function _encodeValue(_writer, _schema, _value, _depth)
+	if _value == nil then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Nil)
+		_writer.Offset += 1
+		return
+	end
+
+	local _kind = typeof(_value)
+
+	if _kind == "boolean" then
+		buffer.writeu8(_writer.Data, _writer.Offset, _value and VALUE_TAG.True or VALUE_TAG.False)
+		_writer.Offset += 1
+	elseif _kind == "number" then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Number)
+		buffer.writef64(_writer.Data, _writer.Offset + 1, _value)
+		_writer.Offset += 9
+	elseif _kind == "string" then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.String)
+		_writer.Offset += 1
+		_writeString(_writer, _value)
+	elseif _kind == "Vector2" then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Vector2)
+		buffer.writef32(_writer.Data, _writer.Offset + 1, _value.X)
+		buffer.writef32(_writer.Data, _writer.Offset + 5, _value.Y)
+		_writer.Offset += 9
+	elseif _kind == "Vector3" then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Vector3)
+		buffer.writef32(_writer.Data, _writer.Offset + 1, _value.X)
+		buffer.writef32(_writer.Data, _writer.Offset + 5, _value.Y)
+		buffer.writef32(_writer.Data, _writer.Offset + 9, _value.Z)
+		_writer.Offset += 13
+	elseif _kind == "CFrame" then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.CFrame)
+		_writer.Offset += 1
+		_writeCFrame(_writer, _value)
+	elseif _kind == "Color3" then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Color3)
+		buffer.writeu8(_writer.Data, _writer.Offset + 1, math.round(_value.R * 255))
+		buffer.writeu8(_writer.Data, _writer.Offset + 2, math.round(_value.G * 255))
+		buffer.writeu8(_writer.Data, _writer.Offset + 3, math.round(_value.B * 255))
+		_writer.Offset += 4
+	elseif _kind == "UDim2" then
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.UDim2)
+		buffer.writef32(_writer.Data, _writer.Offset + 1, _value.X.Scale)
+		buffer.writef32(_writer.Data, _writer.Offset + 5, _value.X.Offset)
+		buffer.writef32(_writer.Data, _writer.Offset + 9, _value.Y.Scale)
+		buffer.writef32(_writer.Data, _writer.Offset + 13, _value.Y.Offset)
+		_writer.Offset += 17
+	elseif _kind == "buffer" then
+		local _length = buffer.len(_value)
+		buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Buffer)
+		buffer.writeu16(_writer.Data, _writer.Offset + 1, _length)
+		buffer.copy(_writer.Data, _writer.Offset + 3, _value, 0, _length)
+		_writer.Offset += 3 + _length
+	elseif _kind == "table" then
+		local _array, _length = _isArray(_value)
+
+		if _array then
+			buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Array)
+			buffer.writeu16(_writer.Data, _writer.Offset + 1, _length)
+			_writer.Offset += 3
+
+			for _index = 1, _length do
+				_encodeValue(_writer, _schema, _value[_index], _depth + 1)
+			end
+		else
+			local _keys = {}
+
+			for _key in _value do
+				table.insert(_keys, _key)
+			end
+
+			table.sort(_keys, function(_left, _right)
+				local _leftType = type(_left)
+				local _rightType = type(_right)
+
+				if _leftType == _rightType then
+					return _left < _right
+				end
+
+				return _leftType < _rightType
+			end)
+			buffer.writeu8(_writer.Data, _writer.Offset, VALUE_TAG.Map)
+			buffer.writeu16(_writer.Data, _writer.Offset + 1, #_keys)
+			_writer.Offset += 3
+
+			for _, _key in _keys do
+				if type(_key) == "string" then
+					buffer.writeu8(_writer.Data, _writer.Offset, 0)
+					_writer.Offset += 1
+					_writeString(_writer, _key)
+				else
+					buffer.writeu8(_writer.Data, _writer.Offset, 1)
+					buffer.writef64(_writer.Data, _writer.Offset + 1, _key)
+					_writer.Offset += 9
+				end
+
+				_encodeValue(_writer, _schema, _value[_key], _depth + 1)
+			end
+		end
+	end
+end
+
+function _encode(_writer, _schema, _value, _depth)
+	local _kind = _schema.Kind
+
+	if _kind == "UInt8" then
+		buffer.writeu8(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 1
+	elseif _kind == "UInt16" then
+		buffer.writeu16(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 2
+	elseif _kind == "UInt32" then
+		buffer.writeu32(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 4
+	elseif _kind == "Int8" then
+		buffer.writei8(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 1
+	elseif _kind == "Int16" then
+		buffer.writei16(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 2
+	elseif _kind == "Int32" then
+		buffer.writei32(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 4
+	elseif _kind == "Float32" then
+		buffer.writef32(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 4
+	elseif _kind == "Float64" then
+		buffer.writef64(_writer.Data, _writer.Offset, _value)
+		_writer.Offset += 8
+	elseif _kind == "Boolean" then
+		buffer.writeu8(_writer.Data, _writer.Offset, _value and 1 or 0)
+		_writer.Offset += 1
+	elseif _kind == "String" then
+		_writeString(_writer, _value)
+	elseif _kind == "Buffer" then
+		local _length = buffer.len(_value)
+		buffer.writeu16(_writer.Data, _writer.Offset, _length)
+		buffer.copy(_writer.Data, _writer.Offset + 2, _value, 0, _length)
+		_writer.Offset += 2 + _length
+	elseif _kind == "Vector2" then
+		buffer.writef32(_writer.Data, _writer.Offset, _value.X)
+		buffer.writef32(_writer.Data, _writer.Offset + 4, _value.Y)
+		_writer.Offset += 8
+	elseif _kind == "Vector3" then
+		buffer.writef32(_writer.Data, _writer.Offset, _value.X)
+		buffer.writef32(_writer.Data, _writer.Offset + 4, _value.Y)
+		buffer.writef32(_writer.Data, _writer.Offset + 8, _value.Z)
+		_writer.Offset += 12
+	elseif _kind == "CFrame" then
+		_writeCFrame(_writer, _value)
+	elseif _kind == "Color3" then
+		buffer.writeu8(_writer.Data, _writer.Offset, math.round(_value.R * 255))
+		buffer.writeu8(_writer.Data, _writer.Offset + 1, math.round(_value.G * 255))
+		buffer.writeu8(_writer.Data, _writer.Offset + 2, math.round(_value.B * 255))
+		_writer.Offset += 3
+	elseif _kind == "UDim2" then
+		buffer.writef32(_writer.Data, _writer.Offset, _value.X.Scale)
+		buffer.writef32(_writer.Data, _writer.Offset + 4, _value.X.Offset)
+		buffer.writef32(_writer.Data, _writer.Offset + 8, _value.Y.Scale)
+		buffer.writef32(_writer.Data, _writer.Offset + 12, _value.Y.Offset)
+		_writer.Offset += 16
+	elseif _kind == "Optional" then
+		buffer.writeu8(_writer.Data, _writer.Offset, _value == nil and 0 or 1)
+		_writer.Offset += 1
+
+		if _value ~= nil then
+			_encode(_writer, _schema.Inner, _value, _depth + 1)
+		end
+	elseif _kind == "Array" then
+		buffer.writeu16(_writer.Data, _writer.Offset, #_value)
+		_writer.Offset += 2
+
+		for _index = 1, #_value do
+			_encode(_writer, _schema.Inner, _value[_index], _depth + 1)
+		end
+	elseif _kind == "Map" then
+		local _keys = {}
+
+		for _key in _value do
+			table.insert(_keys, _key)
+		end
+
+		table.sort(_keys)
+		buffer.writeu16(_writer.Data, _writer.Offset, #_keys)
+		_writer.Offset += 2
+
+		for _, _key in _keys do
+			_writeString(_writer, _key)
+			_encode(_writer, _schema.Value, _value[_key], _depth + 1)
+		end
+	elseif _kind == "Struct" then
+		for _, _field in _schema.Fields do
+			_encode(_writer, _field.Schema, _value[_field.Name], _depth + 1)
+		end
+	elseif _kind == "Enum" then
+		if _schema.Width == 1 then
+			buffer.writeu8(_writer.Data, _writer.Offset, _schema.Lookup[_value])
+		else
+			buffer.writeu16(_writer.Data, _writer.Offset, _schema.Lookup[_value])
+		end
+
+		_writer.Offset += _schema.Width
+	elseif _kind == "Value" then
+		_encodeValue(_writer, _schema, _value, _depth)
+	end
+end
+
+local function _requireBytes(_reader, _count, _path)
+	if _reader.Offset + _count > _reader.Length then
+		_fail(_path, "packet ended unexpectedly")
+	end
+end
+
+local function _readString(_reader, _maximum, _path)
+	_requireBytes(_reader, 2, _path)
+	local _length = buffer.readu16(_reader.Data, _reader.Offset)
+	_reader.Offset += 2
+
+	if _length > _maximum then
+		_fail(_path, "encoded string exceeds schema limit")
+	end
+
+	_requireBytes(_reader, _length, _path)
+	local _value = buffer.readstring(_reader.Data, _reader.Offset, _length)
+	_reader.Offset += _length
+
+	return _value
+end
+
+local function _readCFrame(_reader, _path)
+	_requireBytes(_reader, 48, _path)
+	local _components = table.create(12)
+
+	for _index = 1, 12 do
+		_components[_index] = buffer.readf32(_reader.Data, _reader.Offset)
+		_assertNumber(_components[_index], string.format("%s[%d]", _path, _index))
+		_reader.Offset += 4
+	end
+
+	return CFrame.new(table.unpack(_components))
+end
+
+local _decode
+
+local function _decodeValue(_reader, _schema, _path, _depth)
+	if _depth > _schema.MaximumDepth then
+		_fail(_path, "maximum dynamic value depth exceeded")
+	end
+
+	_requireBytes(_reader, 1, _path)
+	local _tag = buffer.readu8(_reader.Data, _reader.Offset)
+	_reader.Offset += 1
+
+	if _tag == VALUE_TAG.Nil then
+		return nil
+	elseif _tag == VALUE_TAG.False then
+		return false
+	elseif _tag == VALUE_TAG.True then
+		return true
+	elseif _tag == VALUE_TAG.Number then
+		_requireBytes(_reader, 8, _path)
+		local _value = buffer.readf64(_reader.Data, _reader.Offset)
+		_reader.Offset += 8
+		_assertNumber(_value, _path)
+		return _value
+	elseif _tag == VALUE_TAG.String then
+		return _readString(_reader, _schema.MaximumStringLength, _path)
+	elseif _tag == VALUE_TAG.Vector2 then
+		_requireBytes(_reader, 8, _path)
+		local _x = buffer.readf32(_reader.Data, _reader.Offset)
+		local _y = buffer.readf32(_reader.Data, _reader.Offset + 4)
+		_assertNumber(_x, _path .. ".X")
+		_assertNumber(_y, _path .. ".Y")
+		local _value = Vector2.new(_x, _y)
+		_reader.Offset += 8
+		return _value
+	elseif _tag == VALUE_TAG.Vector3 then
+		_requireBytes(_reader, 12, _path)
+		local _x = buffer.readf32(_reader.Data, _reader.Offset)
+		local _y = buffer.readf32(_reader.Data, _reader.Offset + 4)
+		local _z = buffer.readf32(_reader.Data, _reader.Offset + 8)
+		_assertNumber(_x, _path .. ".X")
+		_assertNumber(_y, _path .. ".Y")
+		_assertNumber(_z, _path .. ".Z")
+		local _value = Vector3.new(_x, _y, _z)
+		_reader.Offset += 12
+		return _value
+	elseif _tag == VALUE_TAG.CFrame then
+		return _readCFrame(_reader, _path)
+	elseif _tag == VALUE_TAG.Color3 then
+		_requireBytes(_reader, 3, _path)
+		local _value = Color3.fromRGB(buffer.readu8(_reader.Data, _reader.Offset), buffer.readu8(_reader.Data, _reader.Offset + 1), buffer.readu8(_reader.Data, _reader.Offset + 2))
+		_reader.Offset += 3
+		return _value
+	elseif _tag == VALUE_TAG.UDim2 then
+		_requireBytes(_reader, 16, _path)
+		local _xScale = buffer.readf32(_reader.Data, _reader.Offset)
+		local _xOffset = buffer.readf32(_reader.Data, _reader.Offset + 4)
+		local _yScale = buffer.readf32(_reader.Data, _reader.Offset + 8)
+		local _yOffset = buffer.readf32(_reader.Data, _reader.Offset + 12)
+		_assertNumber(_xScale, _path .. ".X.Scale")
+		_assertNumber(_xOffset, _path .. ".X.Offset")
+		_assertNumber(_yScale, _path .. ".Y.Scale")
+		_assertNumber(_yOffset, _path .. ".Y.Offset")
+		local _value = UDim2.new(_xScale, _xOffset, _yScale, _yOffset)
+		_reader.Offset += 16
+		return _value
+	elseif _tag == VALUE_TAG.Buffer then
+		_requireBytes(_reader, 2, _path)
+		local _length = buffer.readu16(_reader.Data, _reader.Offset)
+		_reader.Offset += 2
+
+		if _length > _schema.MaximumBufferLength then
+			_fail(_path, "dynamic buffer exceeds schema limit")
+		end
+
+		_requireBytes(_reader, _length, _path)
+		local _value = buffer.create(_length)
+		buffer.copy(_value, 0, _reader.Data, _reader.Offset, _length)
+		_reader.Offset += _length
+		return _value
+	elseif _tag ~= VALUE_TAG.Array and _tag ~= VALUE_TAG.Map then
+		_fail(_path, "unknown dynamic value tag " .. tostring(_tag))
+	end
+
+	_requireBytes(_reader, 2, _path)
+	local _length = buffer.readu16(_reader.Data, _reader.Offset)
+	_reader.Offset += 2
+
+	if _length > _schema.MaximumEntries then
+		_fail(_path, "dynamic collection exceeds schema limit")
+	end
+
+	local _value = {}
+
+	if _tag == VALUE_TAG.Array then
+		for _index = 1, _length do
+			_value[_index] = _decodeValue(_reader, _schema, string.format("%s[%d]", _path, _index), _depth + 1)
+		end
+	else
+		for _index = 1, _length do
+			_requireBytes(_reader, 1, _path)
+			local _keyType = buffer.readu8(_reader.Data, _reader.Offset)
+			_reader.Offset += 1
+
+			local _key
+
+			if _keyType == 0 then
+				_key = _readString(_reader, _schema.MaximumStringLength, _path)
+			elseif _keyType == 1 then
+				_requireBytes(_reader, 8, _path)
+				_key = buffer.readf64(_reader.Data, _reader.Offset)
+				_reader.Offset += 8
+				_assertNumber(_key, _path)
+			else
+				_fail(_path, "invalid dynamic map key type")
+			end
+
+			_value[_key] = _decodeValue(_reader, _schema, _path .. "." .. _key, _depth + 1)
+		end
+	end
+
+	return _value
+end
+
+function _decode(_reader, _schema, _path, _depth)
+	local _kind = _schema.Kind
+
+	if _kind == "UInt8" then
+		_requireBytes(_reader, 1, _path)
+		local _value = buffer.readu8(_reader.Data, _reader.Offset)
+		_reader.Offset += 1
+		return _value
+	elseif _kind == "UInt16" then
+		_requireBytes(_reader, 2, _path)
+		local _value = buffer.readu16(_reader.Data, _reader.Offset)
+		_reader.Offset += 2
+		return _value
+	elseif _kind == "UInt32" then
+		_requireBytes(_reader, 4, _path)
+		local _value = buffer.readu32(_reader.Data, _reader.Offset)
+		_reader.Offset += 4
+		return _value
+	elseif _kind == "Int8" then
+		_requireBytes(_reader, 1, _path)
+		local _value = buffer.readi8(_reader.Data, _reader.Offset)
+		_reader.Offset += 1
+		return _value
+	elseif _kind == "Int16" then
+		_requireBytes(_reader, 2, _path)
+		local _value = buffer.readi16(_reader.Data, _reader.Offset)
+		_reader.Offset += 2
+		return _value
+	elseif _kind == "Int32" then
+		_requireBytes(_reader, 4, _path)
+		local _value = buffer.readi32(_reader.Data, _reader.Offset)
+		_reader.Offset += 4
+		return _value
+	elseif _kind == "Float32" then
+		_requireBytes(_reader, 4, _path)
+		local _value = buffer.readf32(_reader.Data, _reader.Offset)
+		_reader.Offset += 4
+		_assertNumber(_value, _path)
+		return _value
+	elseif _kind == "Float64" then
+		_requireBytes(_reader, 8, _path)
+		local _value = buffer.readf64(_reader.Data, _reader.Offset)
+		_reader.Offset += 8
+		_assertNumber(_value, _path)
+		return _value
+	elseif _kind == "Boolean" then
+		_requireBytes(_reader, 1, _path)
+		local _value = buffer.readu8(_reader.Data, _reader.Offset)
+		_reader.Offset += 1
+
+		if _value > 1 then
+			_fail(_path, "invalid boolean byte")
+		end
+
+		return _value == 1
+	elseif _kind == "String" then
+		local _value = _readString(_reader, _schema.MaximumLength, _path)
+
+		if #_value < _schema.MinimumLength then
+			_fail(_path, "string is shorter than schema minimum")
+		end
+
+		return _value
+	elseif _kind == "Buffer" then
+		_requireBytes(_reader, 2, _path)
+		local _length = buffer.readu16(_reader.Data, _reader.Offset)
+		_reader.Offset += 2
+
+		if _length > _schema.MaximumLength then
+			_fail(_path, "buffer exceeds schema limit")
+		end
+
+		_requireBytes(_reader, _length, _path)
+		local _value = buffer.create(_length)
+		buffer.copy(_value, 0, _reader.Data, _reader.Offset, _length)
+		_reader.Offset += _length
+		return _value
+	elseif _kind == "Vector2" then
+		_requireBytes(_reader, 8, _path)
+		local _x = buffer.readf32(_reader.Data, _reader.Offset)
+		local _y = buffer.readf32(_reader.Data, _reader.Offset + 4)
+		_assertNumber(_x, _path .. ".X")
+		_assertNumber(_y, _path .. ".Y")
+		local _value = Vector2.new(_x, _y)
+		_reader.Offset += 8
+		return _value
+	elseif _kind == "Vector3" then
+		_requireBytes(_reader, 12, _path)
+		local _x = buffer.readf32(_reader.Data, _reader.Offset)
+		local _y = buffer.readf32(_reader.Data, _reader.Offset + 4)
+		local _z = buffer.readf32(_reader.Data, _reader.Offset + 8)
+		_assertNumber(_x, _path .. ".X")
+		_assertNumber(_y, _path .. ".Y")
+		_assertNumber(_z, _path .. ".Z")
+		local _value = Vector3.new(_x, _y, _z)
+		_reader.Offset += 12
+		return _value
+	elseif _kind == "CFrame" then
+		return _readCFrame(_reader, _path)
+	elseif _kind == "Color3" then
+		_requireBytes(_reader, 3, _path)
+		local _value = Color3.fromRGB(buffer.readu8(_reader.Data, _reader.Offset), buffer.readu8(_reader.Data, _reader.Offset + 1), buffer.readu8(_reader.Data, _reader.Offset + 2))
+		_reader.Offset += 3
+		return _value
+	elseif _kind == "UDim2" then
+		_requireBytes(_reader, 16, _path)
+		local _xScale = buffer.readf32(_reader.Data, _reader.Offset)
+		local _xOffset = buffer.readf32(_reader.Data, _reader.Offset + 4)
+		local _yScale = buffer.readf32(_reader.Data, _reader.Offset + 8)
+		local _yOffset = buffer.readf32(_reader.Data, _reader.Offset + 12)
+		_assertNumber(_xScale, _path .. ".X.Scale")
+		_assertNumber(_xOffset, _path .. ".X.Offset")
+		_assertNumber(_yScale, _path .. ".Y.Scale")
+		_assertNumber(_yOffset, _path .. ".Y.Offset")
+		local _value = UDim2.new(_xScale, _xOffset, _yScale, _yOffset)
+		_reader.Offset += 16
+		return _value
+	elseif _kind == "Optional" then
+		_requireBytes(_reader, 1, _path)
+		local _present = buffer.readu8(_reader.Data, _reader.Offset)
+		_reader.Offset += 1
+
+		if _present > 1 then
+			_fail(_path, "invalid optional marker")
+		end
+
+		return _present == 0 and nil or _decode(_reader, _schema.Inner, _path, _depth + 1)
+	elseif _kind == "Array" then
+		_requireBytes(_reader, 2, _path)
+		local _length = buffer.readu16(_reader.Data, _reader.Offset)
+		_reader.Offset += 2
+
+		if _length < _schema.MinimumLength or _length > _schema.MaximumLength then
+			_fail(_path, "array length is invalid")
+		end
+
+		local _value = table.create(_length)
+
+		for _index = 1, _length do
+			_value[_index] = _decode(_reader, _schema.Inner, string.format("%s[%d]", _path, _index), _depth + 1)
+		end
+
+		return _value
+	elseif _kind == "Map" then
+		_requireBytes(_reader, 2, _path)
+		local _length = buffer.readu16(_reader.Data, _reader.Offset)
+		_reader.Offset += 2
+
+		if _length > _schema.MaximumEntries then
+			_fail(_path, "map has too many entries")
+		end
+
+		local _value = {}
+
+		for _index = 1, _length do
+			local _key = _readString(_reader, _schema.MaximumKeyLength, _path)
+			_value[_key] = _decode(_reader, _schema.Value, _path .. "." .. _key, _depth + 1)
+		end
+
+		return _value
+	elseif _kind == "Struct" then
+		local _value = {}
+
+		for _, _field in _schema.Fields do
+			_value[_field.Name] = _decode(_reader, _field.Schema, _path .. "." .. _field.Name, _depth + 1)
+		end
+
+		return _value
+	elseif _kind == "Enum" then
+		_requireBytes(_reader, _schema.Width, _path)
+		local _index
+
+		if _schema.Width == 1 then
+			_index = buffer.readu8(_reader.Data, _reader.Offset)
+		else
+			_index = buffer.readu16(_reader.Data, _reader.Offset)
+		end
+
+		_reader.Offset += _schema.Width
+		local _value = _schema.Values[_index + 1]
+
+		if _value == nil then
+			_fail(_path, "enum index is out of range")
+		end
+
+		return _value
+	elseif _kind == "Value" then
+		return _decodeValue(_reader, _schema, _path, _depth)
+	end
+
+	_fail(_path, "unknown schema kind " .. tostring(_kind))
+end
+
+-- Public Methods
+
+function Codec.Encode(_schema, _value, _metadata, _maximumBytes)
+	local _payloadSize = _measure(_schema, _value, "payload", 0)
+	local _totalSize = HEADER_SIZE + _payloadSize
+
+	if _maximumBytes and _totalSize > _maximumBytes then
+		error(string.format("Encoded packet is %d bytes; limit is %d", _totalSize, _maximumBytes), 2)
+	end
+
+	local _packet = buffer.create(_totalSize)
+	local _resolved = _metadata or {}
+
+	buffer.writeu8(_packet, 0, _resolved.Version or 1)
+	buffer.writeu8(_packet, 1, _resolved.Kind or 0)
+	buffer.writeu16(_packet, 2, _resolved.RouteId or 0)
+	buffer.writeu16(_packet, 4, _resolved.Sequence or 0)
+	buffer.writeu16(_packet, 6, _resolved.Correlation or 0)
+
+	local _writer = {
+		Data = _packet,
+		Offset = HEADER_SIZE,
+	}
+
+	_encode(_writer, _schema, _value, 0)
+	return _packet
+end
+
+function Codec.Decode(_schema, _packet, _maximumBytes)
+	if typeof(_packet) ~= "buffer" then
+		error("Network packet must be a buffer", 2)
+	end
+
+	local _length = buffer.len(_packet)
+
+	if _length < HEADER_SIZE then
+		error("Network packet is shorter than the Axiom header", 2)
+	elseif _maximumBytes and _length > _maximumBytes then
+		error("Network packet exceeds the configured limit", 2)
+	end
+
+	local _metadata = {
+		Version = buffer.readu8(_packet, 0),
+		Kind = buffer.readu8(_packet, 1),
+		RouteId = buffer.readu16(_packet, 2),
+		Sequence = buffer.readu16(_packet, 4),
+		Correlation = buffer.readu16(_packet, 6),
+		Bytes = _length,
+	}
+
+	local _reader = {
+		Data = _packet,
+		Offset = HEADER_SIZE,
+		Length = _length,
+	}
+
+	local _value = _decode(_reader, _schema, "payload", 0)
+
+	if _reader.Offset ~= _length then
+		error(string.format("Packet contains %d trailing bytes", _length - _reader.Offset), 2)
+	end
+
+	return _value, _metadata
+end
+
+function Codec.Peek(_packet)
+	if typeof(_packet) ~= "buffer" or buffer.len(_packet) < HEADER_SIZE then
+		return nil, "Invalid Axiom packet"
+	end
+
+	return {
+		Version = buffer.readu8(_packet, 0),
+		Kind = buffer.readu8(_packet, 1),
+		RouteId = buffer.readu16(_packet, 2),
+		Sequence = buffer.readu16(_packet, 4),
+		Correlation = buffer.readu16(_packet, 6),
+		Bytes = buffer.len(_packet),
+	}
+end
+
+function Codec.TryDecode(_schema, _packet, _maximumBytes)
+	local _result = table.pack(pcall(Codec.Decode, _schema, _packet, _maximumBytes))
+
+	if not _result[1] then
+		return false, _result[2]
+	end
+
+	return true, table.unpack(_result, 2, _result.n)
+end
+
+Codec.HeaderSize = HEADER_SIZE
+Codec.ValueTag = VALUE_TAG
+
+return table.freeze(Codec)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX11">
+							<Properties>
+								<string name="Name">Protocol</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Imports
+
+local Route = require(script.Parent.Route)
+local Schema = require(script.Parent.Schema)
+
+-- Constants
+
+local PACKET_KIND = table.freeze({
+	Event = 0,
+	Request = 1,
+	Response = 2,
+	Error = 3,
+})
+
+local CORE_ROUTES = Route.Manifest({
+	Handshake = Route.ClientEvent(1, Schema.Struct({
+		Build = Schema.String(64),
+		ClientTime = Schema.Float64,
+		Protocol = Schema.UInt8,
+	}), {
+		Rate = 2,
+		Burst = 2,
+		Internal = true,
+	}),
+
+	Welcome = Route.ServerEvent(2, Schema.Struct({
+		Build = Schema.String(64),
+		ServerTime = Schema.Float64,
+		Session = Schema.UInt32,
+	}), {
+		Internal = true,
+	}),
+
+	Replica = Route.ServerEvent(3, Schema.Value({
+		MaximumDepth = 16,
+		MaximumEntries = 1024,
+		MaximumStringLength = 4096,
+	}), {
+		Internal = true,
+	}),
+
+	ReplicaDestroy = Route.ServerEvent(4, Schema.Struct({
+		Id = Schema.UInt32,
+	}), {
+		Internal = true,
+	}),
+}, 1)
+
+-- Main
+
+local Protocol = {}
+
+-- Public Methods
+
+function Protocol.IsNewerSequence(_sequence, _previous)
+	if _previous == nil then
+		return true
+	end
+
+	local _difference = (_sequence - _previous) % 65536
+	return _difference > 0 and _difference < 32768
+end
+
+function Protocol.MergeRoutes(_userManifest)
+	local _byName = {}
+	local _byId = {}
+	local _ordered = {}
+
+	for _, _manifest in { CORE_ROUTES, _userManifest } do
+		if _manifest then
+			for _, _route in _manifest.Ordered do
+				assert(_byName[_route.Name] == nil, "Duplicate route name: " .. _route.Name)
+				assert(_byId[_route.Id] == nil, "Duplicate route id: " .. _route.Id)
+				_byName[_route.Name] = _route
+				_byId[_route.Id] = _route
+				table.insert(_ordered, _route)
+			end
+		end
+	end
+
+	table.sort(_ordered, function(_left, _right)
+		return _left.Id < _right.Id
+	end)
+
+	return table.freeze({
+		ByName = table.freeze(_byName),
+		ById = table.freeze(_byId),
+		Ordered = table.freeze(_ordered),
+	})
+end
+
+Protocol.PacketKind = PACKET_KIND
+Protocol.CoreRoutes = CORE_ROUTES
+
+return table.freeze(Protocol)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX12">
+							<Properties>
+								<string name="Name">Route</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Imports
+
+local Schema = require(script.Parent.Schema)
+
+-- Constants
+
+local DIRECTION = table.freeze({
+	ClientToServer = "ClientToServer",
+	ServerToClient = "ServerToClient",
+})
+
+local CHANNEL = table.freeze({
+	Reliable = "Reliable",
+	Unreliable = "Unreliable",
+})
+
+local KIND = table.freeze({
+	Event = "Event",
+	Request = "Request",
+})
+
+-- Main
+
+local Route = {}
+
+-- Private Methods
+
+local function _create(_kind, _id, _direction, _schema, _options)
+	local _resolved = _options or {}
+
+	assert(type(_id) == "number" and _id % 1 == 0 and _id >= 1 and _id <= 65535, "Route id must be a UInt16")
+	assert(DIRECTION[_direction], "Invalid route direction: " .. tostring(_direction))
+	assert(Schema.Is(_schema), "Route requires an Axiom schema")
+
+	local _channel = _resolved.Channel or CHANNEL.Reliable
+	assert(CHANNEL[_channel], "Invalid route channel: " .. tostring(_channel))
+
+	if _resolved.Rate ~= nil then
+		assert(type(_resolved.Rate) == "number" and _resolved.Rate > 0, "Route rate must be positive")
+	end
+
+	if _resolved.Burst ~= nil then
+		assert(type(_resolved.Burst) == "number" and _resolved.Burst > 0, "Route burst must be positive")
+	end
+
+	assert(type(_resolved.Cost or 1) == "number" and (_resolved.Cost or 1) > 0, "Route cost must be positive")
+
+	if _kind == KIND.Request then
+		assert(_direction == DIRECTION.ClientToServer, "Requests currently flow from client to server")
+		assert(_channel == CHANNEL.Reliable, "Request routes must be reliable")
+		assert(Schema.Is(_resolved.Response), "Request route requires a response schema")
+	end
+
+	return {
+		Id = _id,
+		Name = nil,
+		Kind = _kind,
+		Direction = _direction,
+		Channel = _channel,
+		Schema = _schema,
+		Response = _resolved.Response,
+		Rate = _resolved.Rate,
+		Burst = _resolved.Burst,
+		Cost = _resolved.Cost or 1,
+		Internal = _resolved.Internal == true,
+	}
+end
+
+-- Constructors
+
+function Route.ClientEvent(_id, _schema, _options)
+	return _create(KIND.Event, _id, DIRECTION.ClientToServer, _schema, _options)
+end
+
+function Route.ServerEvent(_id, _schema, _options)
+	return _create(KIND.Event, _id, DIRECTION.ServerToClient, _schema, _options)
+end
+
+function Route.Request(_id, _requestSchema, _responseSchema, _options)
+	local _resolved = table.clone(_options or {})
+	_resolved.Response = _responseSchema
+	return _create(KIND.Request, _id, DIRECTION.ClientToServer, _requestSchema, _resolved)
+end
+
+function Route.Manifest(_routes, _minimumId)
+	assert(type(_routes) == "table", "Route.Manifest expects a table")
+
+	local _byName = {}
+	local _byId = {}
+	local _ordered = {}
+	local _minimum = _minimumId or 32
+
+	for _name, _definition in _routes do
+		assert(type(_name) == "string" and _name ~= "", "Route names must be non-empty strings")
+		assert(type(_definition) == "table" and _definition.Id, "Invalid route definition: " .. _name)
+		assert(_definition.Id >= _minimum, string.format("Route %s uses reserved id %d", _name, _definition.Id))
+		assert(_byId[_definition.Id] == nil, string.format("Route id %d is duplicated", _definition.Id))
+
+		_definition.Name = _name
+		table.freeze(_definition)
+		_byName[_name] = _definition
+		_byId[_definition.Id] = _definition
+		table.insert(_ordered, _definition)
+	end
+
+	table.sort(_ordered, function(_left, _right)
+		return _left.Id < _right.Id
+	end)
+
+	return table.freeze({
+		ByName = table.freeze(_byName),
+		ById = table.freeze(_byId),
+		Ordered = table.freeze(_ordered),
+	})
+end
+
+Route.Direction = DIRECTION
+Route.Channel = CHANNEL
+Route.Kind = KIND
+
+return table.freeze(Route)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX13">
+							<Properties>
+								<string name="Name">Schema</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Constants
+
+local INTEGER_LIMITS = table.freeze({
+	UInt8 = { 0, 255 },
+	UInt16 = { 0, 65535 },
+	UInt32 = { 0, 4294967295 },
+	Int8 = { -128, 127 },
+	Int16 = { -32768, 32767 },
+	Int32 = { -2147483648, 2147483647 },
+})
+
+-- Main
+
+local Node = {}
+Node.__index = Node
+
+local Schema = {}
+
+-- Private Methods
+
+local function _node(_kind, _options)
+	local _definition = _options or {}
+	_definition.Kind = _kind
+	return table.freeze(setmetatable(_definition, Node))
+end
+
+local function _assertSchema(_schema, _context)
+	assert(getmetatable(_schema) == Node, (_context or "Value") .. " must be an Axiom schema")
+	return _schema
+end
+
+local function _nodeToString(_self)
+	return "Schema<" .. _self.Kind .. ">"
+end
+
+Node.__tostring = _nodeToString
+
+-- Primitive Schemas
+
+for _kind, _limits in INTEGER_LIMITS do
+	Schema[_kind] = _node(_kind, {
+		Minimum = _limits[1],
+		Maximum = _limits[2],
+	})
+end
+
+Schema.Float32 = _node("Float32")
+Schema.Float64 = _node("Float64")
+Schema.Boolean = _node("Boolean")
+Schema.Vector2 = _node("Vector2")
+Schema.Vector3 = _node("Vector3")
+Schema.CFrame = _node("CFrame")
+Schema.Color3 = _node("Color3")
+Schema.UDim2 = _node("UDim2")
+
+-- Composite Constructors
+
+function Schema.String(_maximumLength, _minimumLength)
+	local _maximum = _maximumLength or 1024
+	local _minimum = _minimumLength or 0
+
+	assert(_maximum >= 0 and _maximum <= 65535, "String maximum must be between 0 and 65535")
+	assert(_minimum >= 0 and _minimum <= _maximum, "String minimum is invalid")
+
+	return _node("String", {
+		MinimumLength = _minimum,
+		MaximumLength = _maximum,
+	})
+end
+
+function Schema.Buffer(_maximumLength)
+	local _maximum = _maximumLength or 16384
+	assert(_maximum >= 0 and _maximum <= 65535, "Buffer maximum must be between 0 and 65535")
+
+	return _node("Buffer", {
+		MaximumLength = _maximum,
+	})
+end
+
+function Schema.Optional(_inner)
+	return _node("Optional", {
+		Inner = _assertSchema(_inner, "Optional inner value"),
+	})
+end
+
+function Schema.Array(_inner, _maximumLength, _minimumLength)
+	local _maximum = _maximumLength or 256
+	local _minimum = _minimumLength or 0
+
+	assert(_maximum >= 0 and _maximum <= 65535, "Array maximum must be between 0 and 65535")
+	assert(_minimum >= 0 and _minimum <= _maximum, "Array minimum is invalid")
+
+	return _node("Array", {
+		Inner = _assertSchema(_inner, "Array inner value"),
+		MinimumLength = _minimum,
+		MaximumLength = _maximum,
+	})
+end
+
+function Schema.Map(_value, _maximumEntries, _maximumKeyLength)
+	local _maximum = _maximumEntries or 128
+	local _keyLength = _maximumKeyLength or 128
+
+	assert(_maximum >= 0 and _maximum <= 65535, "Map maximum must be between 0 and 65535")
+	assert(_keyLength >= 1 and _keyLength <= 65535, "Map key length is invalid")
+
+	return _node("Map", {
+		Value = _assertSchema(_value, "Map value"),
+		MaximumEntries = _maximum,
+		MaximumKeyLength = _keyLength,
+	})
+end
+
+function Schema.Struct(_fields)
+	assert(type(_fields) == "table", "Schema.Struct expects a table")
+
+	local _ordered = {}
+
+	for _name, _schema in _fields do
+		assert(type(_name) == "string" and _name ~= "", "Struct field names must be strings")
+		_assertSchema(_schema, "Struct field " .. _name)
+		table.insert(_ordered, {
+			Name = _name,
+			Schema = _schema,
+		})
+	end
+
+	table.sort(_ordered, function(_left, _right)
+		return _left.Name < _right.Name
+	end)
+
+	return _node("Struct", {
+		Fields = table.freeze(_ordered),
+	})
+end
+
+function Schema.Enum(_values)
+	assert(type(_values) == "table" and #_values > 0, "Schema.Enum expects a non-empty array")
+	assert(#_values <= 65536, "Schema.Enum supports at most 65536 values")
+
+	local _lookup = {}
+	local _ordered = table.create(#_values)
+
+	for _index, _value in _values do
+		assert(type(_value) == "string", "Enum values must be strings")
+		assert(_lookup[_value] == nil, "Duplicate enum value: " .. _value)
+		_lookup[_value] = _index - 1
+		_ordered[_index] = _value
+	end
+
+	return _node("Enum", {
+		Values = table.freeze(_ordered),
+		Lookup = table.freeze(_lookup),
+		Width = #_values <= 256 and 1 or 2,
+	})
+end
+
+function Schema.Value(_options)
+	local _resolved = _options or {}
+
+	return _node("Value", {
+		MaximumDepth = _resolved.MaximumDepth or 12,
+		MaximumEntries = _resolved.MaximumEntries or 512,
+		MaximumStringLength = _resolved.MaximumStringLength or 4096,
+		MaximumBufferLength = _resolved.MaximumBufferLength or 16384,
+	})
+end
+
+function Schema.Is(_value)
+	return getmetatable(_value) == Node
+end
+
+return table.freeze(Schema)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+					</Item>
+					<Item class="Folder" referent="RBX14">
+						<Properties>
+							<string name="Name">Runtime</string>
+						</Properties>
+						<Item class="ModuleScript" referent="RBX15">
+							<Properties>
+								<string name="Name">ComponentBinder</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local CollectionService = game:GetService("CollectionService")
+
+-- Imports
+
+local Janitor = require(script.Parent.Parent.Utility.Janitor)
+local Signal = require(script.Parent.Parent.Utility.Signal)
+
+-- Main
+
+local ComponentBinder = {}
+ComponentBinder.__index = ComponentBinder
+
+-- Private Methods
+
+local function _construct(_self, _instance)
+	if _self._components[_instance] or _self._constructing[_instance] then
+		return
+	end
+
+	_self._constructing[_instance] = true
+
+	local _success, _component = xpcall(_self._class.new, debug.traceback, _instance, _self._kernel)
+	_self._constructing[_instance] = nil
+
+	if not _success then
+		_self.Failed:Fire(_instance, "Construct", _component)
+		return
+	elseif type(_component) ~= "table" then
+		_self.Failed:Fire(_instance, "Construct", "Component constructor did not return a table")
+		return
+	end
+
+	_self._components[_instance] = _component
+	_self.Added:Fire(_instance, _component)
+
+	if type(_component.Start) == "function" then
+		local _started, _message = xpcall(_component.Start, debug.traceback, _component)
+
+		if not _started then
+			_self.Failed:Fire(_instance, "Start", _message)
+		end
+	end
+end
+
+local function _destroy(_self, _instance)
+	local _component = _self._components[_instance]
+
+	if not _component then
+		return
+	end
+
+	_self._components[_instance] = nil
+	_self.Removed:Fire(_instance, _component)
+
+	if type(_component.Destroy) == "function" then
+		local _success, _message = xpcall(_component.Destroy, debug.traceback, _component)
+
+		if not _success then
+			_self.Failed:Fire(_instance, "Destroy", _message)
+		end
+	end
+end
+
+local function _toString(_self)
+	local _count = 0
+
+	for _ in _self._components do
+		_count += 1
+	end
+
+	return string.format("ComponentBinder<%s:%d>", _self.Tag, _count)
+end
+
+-- Constructor
+
+function ComponentBinder.new(_tag, _class, _kernel)
+	assert(type(_tag) == "string" and _tag ~= "", "ComponentBinder tag is required")
+	assert(type(_class) == "table" and type(_class.new) == "function", "ComponentBinder class requires a constructor")
+
+	return setmetatable({
+		Tag = _tag,
+		_class = _class,
+		_kernel = _kernel,
+		_components = {},
+		_constructing = {},
+		_running = false,
+		_janitor = Janitor.new(),
+		Added = Signal.new(),
+		Removed = Signal.new(),
+		Failed = Signal.new(),
+	}, ComponentBinder)
+end
+
+-- Public Methods
+
+function ComponentBinder:Start()
+	if self._running then
+		return
+	end
+
+	self._running = true
+
+	local function _added(_instance)
+		_construct(self, _instance)
+	end
+
+	local function _removed(_instance)
+		_destroy(self, _instance)
+	end
+
+	self._janitor:Add(CollectionService:GetInstanceAddedSignal(self.Tag):Connect(_added))
+	self._janitor:Add(CollectionService:GetInstanceRemovedSignal(self.Tag):Connect(_removed))
+
+	for _, _instance in CollectionService:GetTagged(self.Tag) do
+		_construct(self, _instance)
+	end
+end
+
+function ComponentBinder:Stop()
+	if not self._running then
+		return
+	end
+
+	self._running = false
+	self._janitor:Cleanup()
+
+	local _instances = {}
+
+	for _instance in self._components do
+		table.insert(_instances, _instance)
+	end
+
+	for _, _instance in _instances do
+		_destroy(self, _instance)
+	end
+end
+
+function ComponentBinder:Get(_instance)
+	return self._components[_instance]
+end
+
+function ComponentBinder:GetAll()
+	local _components = {}
+
+	for _, _component in self._components do
+		table.insert(_components, _component)
+	end
+
+	return _components
+end
+
+function ComponentBinder:Destroy()
+	self:Stop()
+	self._janitor:Destroy()
+	self.Added:Destroy()
+	self.Removed:Destroy()
+	self.Failed:Destroy()
+end
+
+ComponentBinder.__call = ComponentBinder.Get
+ComponentBinder.__tostring = _toString
+
+return table.freeze(ComponentBinder)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX16">
+							<Properties>
+								<string name="Name">Kernel</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Imports
+
+local Future = require(script.Parent.Parent.Utility.Future)
+local Loader = require(script.Parent.Loader)
+local Logger = require(script.Parent.Parent.Utility.Logger)
+local Registry = require(script.Parent.Registry)
+local Signal = require(script.Parent.Parent.Utility.Signal)
+
+-- Constants
+
+local STATE = table.freeze({
+	Created = "Created",
+	Initializing = "Initializing",
+	Starting = "Starting",
+	Running = "Running",
+	Stopping = "Stopping",
+	Stopped = "Stopped",
+	Failed = "Failed",
+})
+
+-- Main
+
+local Kernel = {}
+
+-- Private Methods
+
+local function _index(_self, _key)
+	local _method = Kernel[_key]
+
+	if _method then
+		return _method
+	end
+
+	return _self._registry:Find(_key)
+end
+
+local function _newIndex(_self, _key, _value)
+	if string.sub(tostring(_key), 1, 1) == "_" then
+		rawset(_self, _key, _value)
+		return
+	end
+
+	error("Kernel is read-only; register modules through Kernel:Register", 2)
+end
+
+local function _call(_self, _name)
+	return _self:Get(_name)
+end
+
+local function _toString(_self)
+	return string.format("Kernel<%s:%s>", _self._name, _self._state)
+end
+
+local function _descriptorSort(_left, _right)
+	if _left.Priority == _right.Priority then
+		return _left.Order < _right.Order
+	end
+
+	return _left.Priority < _right.Priority
+end
+
+local function _resolveOrder(_self)
+	local _sorted = table.clone(_self._descriptors)
+	table.sort(_sorted, _descriptorSort)
+
+	local _state = {}
+	local _result = {}
+	local _stack = {}
+
+	local function _visit(_descriptor)
+		local _name = _descriptor.Name
+
+		if _state[_name] == 2 then
+			return
+		elseif _state[_name] == 1 then
+			table.insert(_stack, _name)
+			error("Circular Axiom dependency: " .. table.concat(_stack, " -> "), 3)
+		end
+
+		_state[_name] = 1
+		table.insert(_stack, _name)
+
+		for _, _dependencyName in _descriptor.Dependencies do
+			local _dependency = _self._descriptorByName[_dependencyName]
+			assert(_dependency, string.format("%s depends on missing module %s", _name, _dependencyName))
+			_visit(_dependency)
+		end
+
+		table.remove(_stack)
+		_state[_name] = 2
+		table.insert(_result, _descriptor)
+	end
+
+	for _, _descriptor in _sorted do
+		_visit(_descriptor)
+	end
+
+	return _result
+end
+
+local function _awaitResult(_result, _context)
+	if getmetatable(_result) ~= Future then
+		return
+	end
+
+	local _success, _message = _result:Await()
+	assert(_success, string.format("%s rejected: %s", _context, tostring(_message)))
+end
+
+local function _invoke(_descriptor, _methodName, _kernel)
+	local _instance = _descriptor.Instance
+	local _method = _instance[_methodName]
+
+	if type(_method) ~= "function" then
+		return
+	end
+
+	local _startedAt = os.clock()
+	local _success, _result = xpcall(_method, debug.traceback, _instance, _kernel)
+
+	if not _success then
+		error(string.format("%s.%s failed:\n%s", _descriptor.Name, _methodName, tostring(_result)), 3)
+	end
+
+	_awaitResult(_result, _descriptor.Name .. "." .. _methodName)
+	_descriptor.Timings[_methodName] = os.clock() - _startedAt
+end
+
+Kernel.__index = _index
+Kernel.__newindex = _newIndex
+Kernel.__call = _call
+Kernel.__tostring = _toString
+
+-- Constructor
+
+function Kernel.new(_name, _logLevel)
+	local _resolvedName = _name or "Axiom"
+
+	return setmetatable({
+		_name = _resolvedName,
+		_state = STATE.Created,
+		_registry = Registry.new(_resolvedName .. "Registry"),
+		_descriptors = {},
+		_descriptorByName = {},
+		_order = nil,
+		_registrationOrder = 0,
+		_logger = Logger.new(_resolvedName, _logLevel),
+		StateChanged = Signal.new(),
+		Failed = Signal.new(),
+	}, Kernel)
+end
+
+-- Public Methods
+
+function Kernel:Register(_definition, _source)
+	assert(self._state == STATE.Created, "Modules can only be registered before Kernel:Boot")
+	assert(type(_definition) == "table", "Kernel:Register expects a module table")
+
+	local _name = _definition.Name
+	assert(type(_name) == "string" and _name ~= "", "Registered modules require a Name")
+	assert(not self._descriptorByName[_name], "Duplicate Axiom module: " .. _name)
+
+	local _instance = _definition
+
+	if type(_definition.new) == "function" then
+		_instance = _definition.new()
+	end
+
+	assert(type(_instance) == "table", "Axiom module constructor must return a table: " .. _name)
+
+	self._registrationOrder += 1
+
+	local _descriptor = {
+		Name = _name,
+		Instance = _instance,
+		Definition = _definition,
+		Dependencies = table.clone(_definition.Dependencies or {}),
+		Priority = _definition.Priority or 0,
+		Order = self._registrationOrder,
+		Source = _source,
+		Timings = {},
+	}
+
+	self._descriptorByName[_name] = _descriptor
+	table.insert(self._descriptors, _descriptor)
+	self._registry:Set(_name, _instance)
+
+	return _instance
+end
+
+function Kernel:Load(_container, _recursive)
+	for _, _loaded in Loader.Require(_container, _recursive) do
+		self:Register(_loaded.Value, _loaded.Module)
+	end
+
+	return self
+end
+
+function Kernel:Boot()
+	assert(self._state == STATE.Created, "Kernel has already been booted")
+
+	local _success, _message = xpcall(function()
+		self._order = _resolveOrder(self)
+		self._registry:Lock()
+
+		self._state = STATE.Initializing
+		self.StateChanged:Fire(self._state)
+
+		for _, _descriptor in self._order do
+			_invoke(_descriptor, "Init", self)
+		end
+
+		self._state = STATE.Starting
+		self.StateChanged:Fire(self._state)
+
+		for _, _descriptor in self._order do
+			_invoke(_descriptor, "Start", self)
+		end
+
+		self._state = STATE.Running
+		self.StateChanged:Fire(self._state)
+	end, debug.traceback)
+
+	if not _success then
+		self._state = STATE.Failed
+		self._logger:Error(_message)
+		self.Failed:Fire(_message)
+
+		local _rollbackOrder = self._order or self._descriptors
+
+		for _index = #_rollbackOrder, 1, -1 do
+			local _descriptor = _rollbackOrder[_index]
+			local _destroyed, _destroyMessage = xpcall(_invoke, debug.traceback, _descriptor, "Destroy", self)
+
+			if not _destroyed then
+				self._logger:Warn("Rollback failed", _destroyMessage)
+			end
+		end
+
+		error(_message, 2)
+	end
+
+	self._logger:Info(string.format("Booted %d modules", #self._descriptors))
+	return self
+end
+
+function Kernel:Shutdown()
+	if self._state == STATE.Stopping or self._state == STATE.Stopped then
+		return
+	end
+
+	self._state = STATE.Stopping
+	self.StateChanged:Fire(self._state)
+
+	local _order = self._order or self._descriptors
+
+	for _index = #_order, 1, -1 do
+		local _descriptor = _order[_index]
+		local _success, _message = xpcall(_invoke, debug.traceback, _descriptor, "Destroy", self)
+
+		if not _success then
+			self._logger:Warn(_message)
+		end
+	end
+
+	self._state = STATE.Stopped
+	self.StateChanged:Fire(self._state)
+	self.StateChanged:Destroy()
+	self.Failed:Destroy()
+	self._logger:Info("Stopped")
+end
+
+function Kernel:Get(_name)
+	return self._registry:Get(_name)
+end
+
+function Kernel:Find(_name)
+	return self._registry:Find(_name)
+end
+
+function Kernel:GetState()
+	return self._state
+end
+
+function Kernel:GetLogger()
+	return self._logger
+end
+
+function Kernel:GetTimings()
+	local _timings = {}
+
+	for _, _descriptor in self._descriptors do
+		_timings[_descriptor.Name] = table.clone(_descriptor.Timings)
+	end
+
+	return _timings
+end
+
+Kernel.State = STATE
+
+return table.freeze(Kernel)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX17">
+							<Properties>
+								<string name="Name">Loader</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local Loader = {}
+
+-- Private Methods
+
+local function _sort(_left, _right)
+	return _left:GetFullName() < _right:GetFullName()
+end
+
+local function _isLoadable(_module)
+	return _module:IsA("ModuleScript")
+		and string.sub(_module.Name, 1, 1) ~= "_"
+		and _module:GetAttribute("AxiomDisabled") ~= true
+end
+
+-- Public Methods
+
+function Loader.Collect(_container, _recursive)
+	assert(typeof(_container) == "Instance", "Loader.Collect expects an Instance")
+
+	local _source = _recursive == false and _container:GetChildren() or _container:GetDescendants()
+	local _modules = {}
+
+	for _, _candidate in _source do
+		if _isLoadable(_candidate) then
+			table.insert(_modules, _candidate)
+		end
+	end
+
+	table.sort(_modules, _sort)
+	return _modules
+end
+
+function Loader.Require(_container, _recursive)
+	local _results = {}
+
+	for _, _module in Loader.Collect(_container, _recursive) do
+		local _success, _result = xpcall(require, debug.traceback, _module)
+
+		if not _success then
+			error(string.format("Failed to require %s:\n%s", _module:GetFullName(), tostring(_result)), 2)
+		end
+
+		table.insert(_results, {
+			Module = _module,
+			Value = _result,
+		})
+	end
+
+	return _results
+end
+
+return table.freeze(Loader)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX18">
+							<Properties>
+								<string name="Name">Registry</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local Registry = {}
+
+-- Private Methods
+
+local function _index(_self, _key)
+	local _method = Registry[_key]
+
+	if _method then
+		return _method
+	end
+
+	return _self._values[_key]
+end
+
+local function _newIndex(_self, _key, _value)
+	if string.sub(tostring(_key), 1, 1) == "_" then
+		rawset(_self, _key, _value)
+		return
+	end
+
+	error("Registry values are read-only; use Registry:Set", 2)
+end
+
+local function _call(_self, _name)
+	return _self:Get(_name)
+end
+
+local function _toString(_self)
+	return string.format("Registry<%s:%d>", _self._name, _self._size)
+end
+
+Registry.__index = _index
+Registry.__newindex = _newIndex
+Registry.__call = _call
+Registry.__tostring = _toString
+
+-- Constructor
+
+function Registry.new(_name)
+	return setmetatable({
+		_name = _name or "Registry",
+		_values = {},
+		_order = {},
+		_size = 0,
+		_locked = false,
+	}, Registry)
+end
+
+-- Public Methods
+
+function Registry:Set(_name, _value)
+	assert(not self._locked, "Registry is locked")
+	assert(type(_name) == "string" and _name ~= "", "Registry name must be a non-empty string")
+	assert(_value ~= nil, "Registry value cannot be nil")
+	assert(self._values[_name] == nil, "Registry entry already exists: " .. _name)
+
+	self._values[_name] = _value
+	self._size += 1
+	table.insert(self._order, _name)
+
+	return _value
+end
+
+function Registry:Get(_name)
+	local _value = self._values[_name]
+	assert(_value ~= nil, string.format("%s does not contain '%s'", self._name, tostring(_name)))
+	return _value
+end
+
+function Registry:Find(_name)
+	return self._values[_name]
+end
+
+function Registry:Has(_name)
+	return self._values[_name] ~= nil
+end
+
+function Registry:GetAll()
+	local _result = table.create(self._size)
+
+	for _index, _name in self._order do
+		_result[_index] = self._values[_name]
+	end
+
+	return _result
+end
+
+function Registry:GetNames()
+	return table.clone(self._order)
+end
+
+function Registry:Lock()
+	self._locked = true
+	return self
+end
+
+function Registry:IsLocked()
+	return self._locked
+end
+
+function Registry:GetSize()
+	return self._size
+end
+
+Registry.__len = Registry.GetSize
+
+return table.freeze(Registry)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+					</Item>
+					<Item class="Folder" referent="RBX19">
+						<Properties>
+							<string name="Name">State</string>
+						</Properties>
+						<Item class="ModuleScript" referent="RBX20">
+							<Properties>
+								<string name="Name">StateStore</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Imports
+
+local Signal = require(script.Parent.Parent.Utility.Signal)
+local TableUtil = require(script.Parent.Parent.Utility.TableUtil)
+
+-- Main
+
+local StateStore = {}
+StateStore.__index = StateStore
+
+-- Private Methods
+
+local function _pathKey(_path)
+	local _parts = table.create(#_path)
+
+	for _index, _value in _path do
+		_parts[_index] = tostring(_value)
+	end
+
+	return table.concat(_parts, "\31")
+end
+
+local function _normalizePath(_path)
+	if type(_path) == "string" or type(_path) == "number" then
+		return { _path }
+	end
+
+	assert(type(_path) == "table", "State path must be a key or an array of keys")
+	return _path
+end
+
+local function _setImmutable(_root, _path, _index, _value, _remove)
+	local _result = type(_root) == "table" and table.clone(_root) or {}
+	local _key = _path[_index]
+
+	if _index == #_path then
+		if _remove then
+			_result[_key] = nil
+		else
+			_result[_key] = TableUtil.DeepCopy(_value)
+		end
+	else
+		_result[_key] = _setImmutable(_result[_key], _path, _index + 1, _value, _remove)
+	end
+
+	return _result
+end
+
+local function _notify(_self, _path, _nextValue, _previousValue, _operation)
+	_self.Changed:Fire(_path, _nextValue, _previousValue, _operation, _self._revision)
+
+	local _exact = _self._observers[_pathKey(_path)]
+
+	if _exact then
+		_exact:Fire(_nextValue, _previousValue, _operation, _self._revision)
+	end
+
+	local _root = _self._observers[""]
+
+	if _root then
+		_root:Fire(_self._state, _operation, _self._revision)
+	end
+end
+
+local function _toString(_self)
+	return string.format("StateStore<revision:%d>", _self._revision)
+end
+
+-- Constructor
+
+function StateStore.new(_initialState, _revision)
+	return setmetatable({
+		_state = TableUtil.DeepCopy(_initialState or {}),
+		_revision = _revision or 0,
+		_observers = {},
+		_destroyed = false,
+		Changed = Signal.new(),
+		Hydrated = Signal.new(),
+	}, StateStore)
+end
+
+-- Public Methods
+
+function StateStore:GetState()
+	return self._state
+end
+
+function StateStore:Get(_path)
+	if _path == nil then
+		return self._state
+	end
+
+	return TableUtil.GetPath(self._state, _normalizePath(_path))
+end
+
+function StateStore:GetRevision()
+	return self._revision
+end
+
+function StateStore:Hydrate(_state, _revision)
+	assert(not self._destroyed, "StateStore is destroyed")
+
+	local _previous = self._state
+	self._state = TableUtil.DeepCopy(_state or {})
+	self._revision = _revision or (self._revision + 1)
+	self.Hydrated:Fire(self._state, _previous, self._revision)
+	_notify(self, {}, self._state, _previous, "Hydrate")
+end
+
+function StateStore:Apply(_operation)
+	assert(not self._destroyed, "StateStore is destroyed")
+	assert(type(_operation) == "table", "State operation must be a table")
+
+	local _kind = _operation.Kind
+	local _path = _normalizePath(_operation.Path)
+	assert(#_path > 0, "State operation path cannot be empty")
+
+	local _previousValue = TableUtil.GetPath(self._state, _path)
+
+	if _kind == "Set" then
+		self._state = _setImmutable(self._state, _path, 1, _operation.Value, false)
+	elseif _kind == "Remove" then
+		self._state = _setImmutable(self._state, _path, 1, nil, true)
+	else
+		error("Unknown state operation: " .. tostring(_kind), 2)
+	end
+
+	self._revision = _operation.Revision or (self._revision + 1)
+	local _nextValue = TableUtil.GetPath(self._state, _path)
+	_notify(self, _path, _nextValue, _previousValue, _kind)
+
+	return _nextValue
+end
+
+function StateStore:Observe(_path, _callback, _fireImmediately)
+	assert(type(_callback) == "function", "State observer must be a function")
+
+	local _normalized = _path == nil and {} or _normalizePath(_path)
+	local _key = _pathKey(_normalized)
+	local _signal = self._observers[_key]
+
+	if not _signal then
+		_signal = Signal.new()
+		self._observers[_key] = _signal
+	end
+
+	local _connection = _signal:Connect(_callback)
+
+	if _fireImmediately ~= false then
+		local function _fire()
+			if #_normalized == 0 then
+				_callback(self._state, "Initial", self._revision)
+			else
+				_callback(TableUtil.GetPath(self._state, _normalized), nil, "Initial", self._revision)
+			end
+		end
+
+		task.defer(_fire)
+	end
+
+	return _connection
+end
+
+function StateStore:Destroy()
+	if self._destroyed then
+		return
+	end
+
+	self._destroyed = true
+	self.Changed:Destroy()
+	self.Hydrated:Destroy()
+
+	for _, _signal in self._observers do
+		_signal:Destroy()
+	end
+
+	table.clear(self._observers)
+	table.clear(self._state)
+end
+
+StateStore.__call = StateStore.Get
+StateStore.__tostring = _toString
+
+return table.freeze(StateStore)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+					</Item>
+					<Item class="Folder" referent="RBX21">
+						<Properties>
+							<string name="Name">Utility</string>
+						</Properties>
+						<Item class="ModuleScript" referent="RBX22">
+							<Properties>
+								<string name="Name">Future</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Imports
+
+local Signal = require(script.Parent.Signal)
+
+-- Constants
+
+local STATUS = table.freeze({
+	Pending = "Pending",
+	Resolved = "Resolved",
+	Rejected = "Rejected",
+	Cancelled = "Cancelled",
+})
+
+-- Main
+
+local Future = {}
+Future.__index = Future
+
+-- Private Methods
+
+local function _pack(...)
+	return table.pack(...)
+end
+
+local function _run(_callback, _values)
+	return table.pack(xpcall(_callback, debug.traceback, table.unpack(_values, 1, _values.n)))
+end
+
+local function _adopt(_future, _value)
+	if getmetatable(_value) == Future then
+		_value:Then(function(...)
+			_future:Resolve(...)
+		end, function(...)
+			_future:Reject(...)
+		end)
+	else
+		_future:Resolve(_value)
+	end
+end
+
+local function _dispatch(_future, _subscriber)
+	local _callback
+
+	if _future._status == STATUS.Resolved then
+		_callback = _subscriber.Resolved
+	else
+		_callback = _subscriber.Rejected
+	end
+
+	if not _callback then
+		if _future._status == STATUS.Resolved then
+			_subscriber.Child:Resolve(table.unpack(_future._values, 1, _future._values.n))
+		else
+			_subscriber.Child:Reject(table.unpack(_future._values, 1, _future._values.n))
+		end
+
+		return
+	end
+
+	local function _execute()
+		local _result = _run(_callback, _future._values)
+		local _success = _result[1]
+
+		if not _success then
+			_subscriber.Child:Reject(_result[2])
+			return
+		end
+
+		if _result.n == 2 then
+			_adopt(_subscriber.Child, _result[2])
+		else
+			_subscriber.Child:Resolve(table.unpack(_result, 2, _result.n))
+		end
+	end
+
+	task.spawn(_execute)
+end
+
+local function _settle(_future, _status, ...)
+	if _future._status ~= STATUS.Pending then
+		return false
+	end
+
+	_future._status = _status
+	_future._values = _pack(...)
+
+	for _, _subscriber in _future._subscribers do
+		_dispatch(_future, _subscriber)
+	end
+
+	table.clear(_future._subscribers)
+	_future._settled:Fire(_status, ...)
+
+	return true
+end
+
+local function _toString(_future)
+	return "Future<" .. _future._status .. ">"
+end
+
+-- Constructor
+
+function Future.new(_executor)
+	local _self = setmetatable({
+		_status = STATUS.Pending,
+		_values = nil,
+		_subscribers = {},
+		_settled = Signal.new(),
+	}, Future)
+
+	if _executor then
+		assert(type(_executor) == "function", "Future executor must be a function")
+
+		local function _resolve(...)
+			_self:Resolve(...)
+		end
+
+		local function _reject(...)
+			_self:Reject(...)
+		end
+
+		local function _execute()
+			local _success, _message = xpcall(_executor, debug.traceback, _resolve, _reject)
+
+			if not _success then
+				_self:Reject(_message)
+			end
+		end
+
+		task.spawn(_execute)
+	end
+
+	return _self
+end
+
+function Future.Resolved(...)
+	local _future = Future.new()
+	_future:Resolve(...)
+	return _future
+end
+
+function Future.Rejected(...)
+	local _future = Future.new()
+	_future:Reject(...)
+	return _future
+end
+
+function Future.All(_futures)
+	local _combined = Future.new()
+	local _remaining = #_futures
+	local _results = table.create(_remaining)
+
+	if _remaining == 0 then
+		_combined:Resolve(_results)
+		return _combined
+	end
+
+	for _index, _future in _futures do
+		_future:Then(function(...)
+			_results[_index] = table.pack(...)
+			_remaining -= 1
+
+			if _remaining == 0 then
+				_combined:Resolve(_results)
+			end
+		end, function(...)
+			_combined:Reject(...)
+		end)
+	end
+
+	return _combined
+end
+
+-- Public Methods
+
+function Future:Resolve(...)
+	return _settle(self, STATUS.Resolved, ...)
+end
+
+function Future:Reject(...)
+	return _settle(self, STATUS.Rejected, ...)
+end
+
+function Future:Cancel(_reason)
+	return _settle(self, STATUS.Cancelled, _reason or "Future cancelled")
+end
+
+function Future:Then(_onResolved, _onRejected)
+	if _onResolved ~= nil then
+		assert(type(_onResolved) == "function", "Future:Then resolved callback must be a function")
+	end
+
+	if _onRejected ~= nil then
+		assert(type(_onRejected) == "function", "Future:Then rejected callback must be a function")
+	end
+
+	local _child = Future.new()
+	local _subscriber = {
+		Resolved = _onResolved,
+		Rejected = _onRejected,
+		Child = _child,
+	}
+
+	if self._status == STATUS.Pending then
+		table.insert(self._subscribers, _subscriber)
+	else
+		_dispatch(self, _subscriber)
+	end
+
+	return _child
+end
+
+function Future:Catch(_onRejected)
+	return self:Then(nil, _onRejected)
+end
+
+function Future:Finally(_callback)
+	assert(type(_callback) == "function", "Future:Finally expects a function")
+
+	local function _resolved(...)
+		_callback(self._status)
+		return ...
+	end
+
+	local function _rejected(...)
+		_callback(self._status)
+		return Future.Rejected(...)
+	end
+
+	return self:Then(_resolved, _rejected)
+end
+
+function Future:Timeout(_seconds, _reason)
+	assert(type(_seconds) == "number" and _seconds >= 0, "Future:Timeout expects a positive number")
+
+	local _timed = Future.new()
+	local _finished = false
+
+	self:Then(function(...)
+		if not _finished then
+			_finished = true
+			_timed:Resolve(...)
+		end
+	end, function(...)
+		if not _finished then
+			_finished = true
+			_timed:Reject(...)
+		end
+	end)
+
+	local function _expire()
+		if not _finished then
+			_finished = true
+			_timed:Reject(_reason or "Future timed out")
+		end
+	end
+
+	task.delay(_seconds, _expire)
+	return _timed
+end
+
+function Future:Await()
+	if self._status == STATUS.Pending then
+		self._settled:Wait()
+	end
+
+	return self._status == STATUS.Resolved, table.unpack(self._values, 1, self._values.n)
+end
+
+function Future:GetStatus()
+	return self._status
+end
+
+function Future:IsPending()
+	return self._status == STATUS.Pending
+end
+
+function Future:Destroy()
+	if self._status == STATUS.Pending then
+		self:Cancel("Future destroyed")
+	end
+
+	self._settled:Destroy()
+	table.clear(self._subscribers)
+end
+
+Future.Status = STATUS
+Future.__tostring = _toString
+
+return table.freeze(Future)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX23">
+							<Properties>
+								<string name="Name">Janitor</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local Janitor = {}
+
+-- Private Methods
+
+local function _resolveMethod(_object, _method)
+	if _method then
+		return _method
+	end
+
+	local _kind = typeof(_object)
+
+	if _kind == "RBXScriptConnection" then
+		return "Disconnect"
+	elseif _kind == "Instance" then
+		return "Destroy"
+	elseif _kind == "thread" then
+		return "__cancelThread"
+	elseif type(_object) == "function" then
+		return "__callFunction"
+	elseif type(_object) == "table" then
+		if type(_object.Destroy) == "function" then
+			return "Destroy"
+		elseif type(_object.Cleanup) == "function" then
+			return "Cleanup"
+		elseif type(_object.Disconnect) == "function" then
+			return "Disconnect"
+		elseif type(_object.Cancel) == "function" then
+			return "Cancel"
+		end
+	end
+
+	error("Janitor could not infer a cleanup method", 3)
+end
+
+local function _cleanup(_entry)
+	local _object = _entry.Object
+	local _method = _entry.Method
+
+	if _method == "__callFunction" then
+		_object()
+	elseif _method == "__cancelThread" then
+		task.cancel(_object)
+	else
+		_object[_method](_object)
+	end
+end
+
+local function _index(_self, _key)
+	local _method = Janitor[_key]
+
+	if _method then
+		return _method
+	end
+
+	local _entry = _self._entries[_key]
+	return _entry and _entry.Object or nil
+end
+
+local function _newIndex(_self, _key, _value)
+	if string.sub(tostring(_key), 1, 1) == "_" then
+		rawset(_self, _key, _value)
+		return
+	end
+
+	_self:Remove(_key)
+
+	if _value ~= nil then
+		_self:Add(_value, nil, _key)
+	end
+end
+
+local function _toString(_self)
+	local _count = 0
+
+	for _ in _self._entries do
+		_count += 1
+	end
+
+	return string.format("Janitor<%d>", _count)
+end
+
+Janitor.__index = _index
+Janitor.__newindex = _newIndex
+Janitor.__call = function(_self)
+	_self:Cleanup()
+end
+Janitor.__tostring = _toString
+
+-- Constructor
+
+function Janitor.new()
+	return setmetatable({
+		_entries = {},
+		_cleaning = false,
+	}, Janitor)
+end
+
+-- Public Methods
+
+function Janitor:Add(_object, _method, _key)
+	assert(_object ~= nil, "Janitor:Add received nil")
+
+	local _resolvedMethod = _resolveMethod(_object, _method)
+	local _resolvedKey = _key or _object
+
+	self:Remove(_resolvedKey)
+	self._entries[_resolvedKey] = {
+		Object = _object,
+		Method = _resolvedMethod,
+	}
+
+	return _object
+end
+
+function Janitor:Remove(_key)
+	local _entry = self._entries[_key]
+
+	if not _entry then
+		return false
+	end
+
+	self._entries[_key] = nil
+
+	local _success, _message = xpcall(_cleanup, debug.traceback, _entry)
+
+	if not _success then
+		warn("[Axiom.Janitor] Cleanup failed:\n" .. tostring(_message))
+	end
+
+	return true
+end
+
+function Janitor:LinkToInstance(_instance, _allowMultiple)
+	assert(typeof(_instance) == "Instance", "Janitor:LinkToInstance expects an Instance")
+
+	local _key = _allowMultiple and {} or "__instanceLink"
+	local _connection
+
+	local function _onAncestryChanged(_, _parent)
+		if _parent == nil then
+			self:Cleanup()
+		end
+	end
+
+	_connection = _instance.AncestryChanged:Connect(_onAncestryChanged)
+	self:Add(_connection, "Disconnect", _key)
+
+	return _connection
+end
+
+function Janitor:Cleanup()
+	if self._cleaning then
+		return
+	end
+
+	self._cleaning = true
+
+	while next(self._entries) do
+		local _key = next(self._entries)
+		self:Remove(_key)
+	end
+
+	self._cleaning = false
+end
+
+Janitor.Destroy = Janitor.Cleanup
+
+return table.freeze(Janitor)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX24">
+							<Properties>
+								<string name="Name">Logger</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Constants
+
+local LEVELS = table.freeze({
+	Trace = 1,
+	Debug = 2,
+	Info = 3,
+	Warn = 4,
+	Error = 5,
+	None = 6,
+})
+
+-- Main
+
+local Logger = {}
+Logger.__index = Logger
+
+-- Private Methods
+
+local function _serialize(_values)
+	local _output = table.create(_values.n)
+
+	for _index = 1, _values.n do
+		_output[_index] = tostring(_values[_index])
+	end
+
+	return table.concat(_output, " ")
+end
+
+local function _write(_self, _level, ...)
+	if LEVELS[_level] < _self._minimumLevel then
+		return
+	end
+
+	local _message = string.format("[%s][%s] %s", _self._namespace, _level, _serialize(table.pack(...)))
+
+	if _level == "Warn" then
+		warn(_message)
+	elseif _level == "Error" then
+		warn(_message .. "\n" .. debug.traceback(nil, 3))
+	else
+		print(_message)
+	end
+end
+
+local function _toString(_self)
+	return "Logger<" .. _self._namespace .. ">"
+end
+
+-- Constructor
+
+function Logger.new(_namespace, _minimumLevel)
+	local _level = _minimumLevel or "Info"
+	assert(LEVELS[_level], "Unknown log level: " .. tostring(_level))
+
+	return setmetatable({
+		_namespace = _namespace or "Axiom",
+		_minimumLevel = LEVELS[_level],
+	}, Logger)
+end
+
+-- Public Methods
+
+function Logger:SetLevel(_level)
+	assert(LEVELS[_level], "Unknown log level: " .. tostring(_level))
+	self._minimumLevel = LEVELS[_level]
+end
+
+function Logger:Trace(...)
+	_write(self, "Trace", ...)
+end
+
+function Logger:Debug(...)
+	_write(self, "Debug", ...)
+end
+
+function Logger:Info(...)
+	_write(self, "Info", ...)
+end
+
+function Logger:Warn(...)
+	_write(self, "Warn", ...)
+end
+
+function Logger:Error(...)
+	_write(self, "Error", ...)
+end
+
+function Logger:Child(_namespace)
+	return Logger.new(self._namespace .. "." .. _namespace, self:GetLevel())
+end
+
+function Logger:GetLevel()
+	for _name, _value in LEVELS do
+		if _value == self._minimumLevel then
+			return _name
+		end
+	end
+
+	return "None"
+end
+
+Logger.__call = Logger.Info
+Logger.__tostring = _toString
+
+return table.freeze(Logger)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX25">
+							<Properties>
+								<string name="Name">RateLimiter</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local RateLimiter = {}
+RateLimiter.__index = RateLimiter
+
+-- Private Methods
+
+local function _toString(_self)
+	return string.format("RateLimiter<%.2f/%.2f>", _self._tokens, _self._capacity)
+end
+
+-- Constructor
+
+function RateLimiter.new(_rate, _capacity, _clock)
+	assert(type(_rate) == "number" and _rate > 0, "RateLimiter rate must be positive")
+	assert(type(_capacity) == "number" and _capacity > 0, "RateLimiter capacity must be positive")
+
+	local _resolvedClock = _clock or os.clock
+
+	return setmetatable({
+		_rate = _rate,
+		_capacity = _capacity,
+		_tokens = _capacity,
+		_updatedAt = _resolvedClock(),
+		_clock = _resolvedClock,
+		_accepted = 0,
+		_rejected = 0,
+	}, RateLimiter)
+end
+
+-- Public Methods
+
+function RateLimiter:TryConsume(_cost)
+	local _resolvedCost = _cost or 1
+	local _now = self._clock()
+	local _elapsed = math.max(0, _now - self._updatedAt)
+
+	self._updatedAt = _now
+	self._tokens = math.min(self._capacity, self._tokens + (_elapsed * self._rate))
+
+	if self._tokens < _resolvedCost then
+		self._rejected += 1
+		return false, (_resolvedCost - self._tokens) / self._rate
+	end
+
+	self._tokens -= _resolvedCost
+	self._accepted += 1
+
+	return true, 0
+end
+
+function RateLimiter:Reset()
+	self._tokens = self._capacity
+	self._updatedAt = self._clock()
+	self._accepted = 0
+	self._rejected = 0
+end
+
+function RateLimiter:GetStats()
+	return {
+		Tokens = self._tokens,
+		Capacity = self._capacity,
+		Rate = self._rate,
+		Accepted = self._accepted,
+		Rejected = self._rejected,
+	}
+end
+
+RateLimiter.__tostring = _toString
+
+return table.freeze(RateLimiter)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX26">
+							<Properties>
+								<string name="Name">RingBuffer</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local RingBuffer = {}
+RingBuffer.__index = RingBuffer
+
+-- Private Methods
+
+local function _toString(_self)
+	return string.format("RingBuffer<%d/%d>", _self._size, _self._capacity)
+end
+
+-- Constructor
+
+function RingBuffer.new(_capacity)
+	assert(type(_capacity) == "number" and _capacity >= 1, "RingBuffer capacity must be positive")
+
+	return setmetatable({
+		_capacity = math.floor(_capacity),
+		_values = table.create(_capacity),
+		_head = 1,
+		_size = 0,
+	}, RingBuffer)
+end
+
+-- Public Methods
+
+function RingBuffer:Push(_value)
+	local _index = ((self._head + self._size - 2) % self._capacity) + 1
+
+	if self._size == self._capacity then
+		self._values[self._head] = _value
+		self._head = (self._head % self._capacity) + 1
+	else
+		_index = ((self._head + self._size - 1) % self._capacity) + 1
+		self._values[_index] = _value
+		self._size += 1
+	end
+
+	return _value
+end
+
+function RingBuffer:Get(_index)
+	if _index < 1 or _index > self._size then
+		return nil
+	end
+
+	local _physical = ((self._head + _index - 2) % self._capacity) + 1
+	return self._values[_physical]
+end
+
+function RingBuffer:Latest(_offset)
+	local _resolvedOffset = _offset or 0
+	return self:Get(self._size - _resolvedOffset)
+end
+
+function RingBuffer:ToArray()
+	local _result = table.create(self._size)
+
+	for _index = 1, self._size do
+		_result[_index] = self:Get(_index)
+	end
+
+	return _result
+end
+
+function RingBuffer:Clear()
+	table.clear(self._values)
+	self._head = 1
+	self._size = 0
+end
+
+function RingBuffer:GetSize()
+	return self._size
+end
+
+function RingBuffer:GetCapacity()
+	return self._capacity
+end
+
+RingBuffer.__len = RingBuffer.GetSize
+RingBuffer.__tostring = _toString
+
+return table.freeze(RingBuffer)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX27">
+							<Properties>
+								<string name="Name">Scheduler</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local RunService = game:GetService("RunService")
+
+-- Imports
+
+local Janitor = require(script.Parent.Janitor)
+local Signal = require(script.Parent.Signal)
+
+-- Main
+
+local Scheduler = {}
+Scheduler.__index = Scheduler
+
+-- Private Methods
+
+local function _sort(_left, _right)
+	if _left.Priority == _right.Priority then
+		return _left.Order < _right.Order
+	end
+
+	return _left.Priority < _right.Priority
+end
+
+local function _step(_self, _deltaTime)
+	_self._frame += 1
+
+	for _, _job in _self._jobs do
+		if _job.Enabled then
+			_job.Accumulator += _deltaTime
+
+			local _steps = 0
+
+			while _job.Accumulator >= _job.Interval and _steps < _job.MaxCatchUp do
+				_job.Accumulator -= _job.Interval
+				_steps += 1
+
+				local _startedAt = os.clock()
+				local _success, _message = xpcall(_job.Callback, debug.traceback, _job.Interval, _self._frame)
+				local _elapsed = os.clock() - _startedAt
+
+				_job.Executions += 1
+				_job.TotalTime += _elapsed
+				_job.PeakTime = math.max(_job.PeakTime, _elapsed)
+
+				if not _success then
+					_job.Errors += 1
+					_self.JobFailed:Fire(_job.Name, _message)
+				end
+			end
+
+			if _steps == _job.MaxCatchUp and _job.Accumulator >= _job.Interval then
+				_job.Accumulator %= _job.Interval
+				_job.DroppedSteps += 1
+			end
+		end
+	end
+end
+
+local function _toString(_self)
+	return string.format("Scheduler<%d jobs>", #_self._jobs)
+end
+
+-- Constructor
+
+function Scheduler.new()
+	return setmetatable({
+		_jobs = {},
+		_byName = {},
+		_order = 0,
+		_frame = 0,
+		_running = false,
+		_janitor = Janitor.new(),
+		JobFailed = Signal.new(),
+	}, Scheduler)
+end
+
+-- Public Methods
+
+function Scheduler:Add(_name, _frequency, _callback, _options)
+	assert(type(_name) == "string" and _name ~= "", "Scheduler job name is required")
+	assert(not self._byName[_name], "Scheduler job already exists: " .. _name)
+	assert(type(_frequency) == "number" and _frequency > 0, "Scheduler frequency must be positive")
+	assert(type(_callback) == "function", "Scheduler callback must be a function")
+
+	local _resolvedOptions = _options or {}
+	self._order += 1
+
+	local _job = {
+		Name = _name,
+		Interval = 1 / _frequency,
+		Callback = _callback,
+		Priority = _resolvedOptions.Priority or 0,
+		MaxCatchUp = _resolvedOptions.MaxCatchUp or 2,
+		Order = self._order,
+		Enabled = _resolvedOptions.Enabled ~= false,
+		Accumulator = 0,
+		Executions = 0,
+		DroppedSteps = 0,
+		Errors = 0,
+		TotalTime = 0,
+		PeakTime = 0,
+	}
+
+	self._byName[_name] = _job
+	table.insert(self._jobs, _job)
+	table.sort(self._jobs, _sort)
+
+	return _job
+end
+
+function Scheduler:Remove(_name)
+	local _job = self._byName[_name]
+
+	if not _job then
+		return false
+	end
+
+	self._byName[_name] = nil
+	table.remove(self._jobs, table.find(self._jobs, _job))
+
+	return true
+end
+
+function Scheduler:SetEnabled(_name, _enabled)
+	local _job = assert(self._byName[_name], "Unknown scheduler job: " .. tostring(_name))
+	_job.Enabled = _enabled == true
+	_job.Accumulator = 0
+end
+
+function Scheduler:Start(_signal)
+	if self._running then
+		return
+	end
+
+	self._running = true
+	local _source = _signal or RunService.Heartbeat
+
+	local function _onStep(_deltaTime)
+		_step(self, _deltaTime)
+	end
+
+	self._janitor:Add(_source:Connect(_onStep), "Disconnect", "Heartbeat")
+end
+
+function Scheduler:Stop()
+	self._running = false
+	self._janitor:Remove("Heartbeat")
+end
+
+function Scheduler:GetStats()
+	local _stats = {}
+
+	for _, _job in self._jobs do
+		_stats[_job.Name] = {
+			Executions = _job.Executions,
+			DroppedSteps = _job.DroppedSteps,
+			Errors = _job.Errors,
+			AverageMilliseconds = _job.Executions > 0 and ((_job.TotalTime / _job.Executions) * 1000) or 0,
+			PeakMilliseconds = _job.PeakTime * 1000,
+		}
+	end
+
+	return _stats
+end
+
+function Scheduler:Destroy()
+	self:Stop()
+	self._janitor:Destroy()
+	self.JobFailed:Destroy()
+	table.clear(self._jobs)
+	table.clear(self._byName)
+end
+
+Scheduler.__tostring = _toString
+
+return table.freeze(Scheduler)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX28">
+							<Properties>
+								<string name="Name">Signal</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local Connection = {}
+Connection.__index = Connection
+
+local Signal = {}
+Signal.__index = Signal
+
+-- Private Methods
+
+local function _disconnect(_connection)
+	if not _connection.Connected then
+		return
+	end
+
+	_connection.Connected = false
+
+	local _signal = _connection._signal
+	local _previous = _connection._previous
+	local _next = _connection._next
+
+	if _previous then
+		_previous._next = _next
+	else
+		_signal._head = _next
+	end
+
+	if _next then
+		_next._previous = _previous
+	else
+		_signal._tail = _previous
+	end
+
+	_connection._signal = nil
+	_connection._previous = nil
+	_connection._next = nil
+	_connection._callback = nil
+	_signal._size -= 1
+end
+
+local function _call(_callback, ...)
+	local _success, _message = xpcall(_callback, debug.traceback, ...)
+
+	if not _success then
+		warn("[Axiom.Signal] Listener failed:\n" .. tostring(_message))
+	end
+end
+
+local function _connectionToString(_connection)
+	return _connection.Connected and "SignalConnection<Connected>" or "SignalConnection<Disconnected>"
+end
+
+local function _signalToString(_signal)
+	return string.format("Signal<%d>", _signal._size)
+end
+
+-- Connection Methods
+
+function Connection:Disconnect()
+	_disconnect(self)
+end
+
+Connection.Destroy = Connection.Disconnect
+Connection.__tostring = _connectionToString
+
+-- Constructor
+
+function Signal.new()
+	return setmetatable({
+		_head = nil,
+		_tail = nil,
+		_size = 0,
+		_destroyed = false,
+	}, Signal)
+end
+
+-- Public Methods
+
+function Signal:Connect(_callback)
+	assert(type(_callback) == "function", "Signal:Connect expects a function")
+	assert(not self._destroyed, "Cannot connect to a destroyed Signal")
+
+	local _connection = setmetatable({
+		Connected = true,
+		_signal = self,
+		_callback = _callback,
+		_previous = self._tail,
+		_next = nil,
+	}, Connection)
+
+	if self._tail then
+		self._tail._next = _connection
+	else
+		self._head = _connection
+	end
+
+	self._tail = _connection
+	self._size += 1
+
+	return _connection
+end
+
+function Signal:Once(_callback)
+	local _connection
+	local _fired = false
+
+	local function _listener(...)
+		if _fired then
+			return
+		end
+
+		_fired = true
+		_connection:Disconnect()
+		_callback(...)
+	end
+
+	_connection = self:Connect(_listener)
+	return _connection
+end
+
+function Signal:Fire(...)
+	if self._destroyed then
+		return
+	end
+
+	local _arguments = table.pack(...)
+	local _connection = self._head
+
+	while _connection do
+		local _next = _connection._next
+
+		if _connection.Connected then
+			local _callback = _connection._callback
+
+			local function _dispatch()
+				_call(_callback, table.unpack(_arguments, 1, _arguments.n))
+			end
+
+			task.spawn(_dispatch)
+		end
+
+		_connection = _next
+	end
+end
+
+function Signal:Wait(_timeout)
+	assert(not self._destroyed, "Cannot wait on a destroyed Signal")
+
+	local _thread = coroutine.running()
+	local _connection
+	local _completed = false
+
+	local function _resume(...)
+		if _completed then
+			return
+		end
+
+		_completed = true
+		_connection:Disconnect()
+		task.spawn(_thread, true, ...)
+	end
+
+	_connection = self:Connect(_resume)
+
+	if _timeout then
+		local function _expire()
+			if _completed then
+				return
+			end
+
+			_completed = true
+			_connection:Disconnect()
+			task.spawn(_thread, false, "Signal wait timed out")
+		end
+
+		task.delay(_timeout, _expire)
+	end
+
+	return coroutine.yield()
+end
+
+function Signal:DisconnectAll()
+	local _connection = self._head
+
+	while _connection do
+		local _next = _connection._next
+		_connection.Connected = false
+		_connection._signal = nil
+		_connection._previous = nil
+		_connection._next = nil
+		_connection._callback = nil
+		_connection = _next
+	end
+
+	self._head = nil
+	self._tail = nil
+	self._size = 0
+end
+
+function Signal:Destroy()
+	if self._destroyed then
+		return
+	end
+
+	self._destroyed = true
+	self:DisconnectAll()
+end
+
+function Signal:GetListenerCount()
+	return self._size
+end
+
+Signal.__call = Signal.Fire
+Signal.__tostring = _signalToString
+
+return table.freeze(Signal)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX29">
+							<Properties>
+								<string name="Name">TableUtil</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local TableUtil = {}
+
+-- Private Methods
+
+local function _copy(_value, _seen)
+	if type(_value) ~= "table" then
+		return _value
+	end
+
+	if _seen[_value] then
+		return _seen[_value]
+	end
+
+	local _result = {}
+	_seen[_value] = _result
+
+	for _key, _child in _value do
+		_result[_copy(_key, _seen)] = _copy(_child, _seen)
+	end
+
+	return setmetatable(_result, getmetatable(_value))
+end
+
+local function _equal(_left, _right, _seen)
+	if _left == _right then
+		return true
+	end
+
+	if type(_left) ~= "table" or type(_right) ~= "table" then
+		return false
+	end
+
+	_seen[_left] = _seen[_left] or {}
+
+	if _seen[_left][_right] then
+		return true
+	end
+
+	_seen[_left][_right] = true
+
+	for _key, _value in _left do
+		if not _equal(_value, _right[_key], _seen) then
+			return false
+		end
+	end
+
+	for _key in _right do
+		if _left[_key] == nil then
+			return false
+		end
+	end
+
+	return true
+end
+
+local function _freeze(_value, _seen)
+	if type(_value) ~= "table" or _seen[_value] then
+		return _value
+	end
+
+	_seen[_value] = true
+
+	for _key, _child in _value do
+		_freeze(_key, _seen)
+		_freeze(_child, _seen)
+	end
+
+	return table.freeze(_value)
+end
+
+-- Public Methods
+
+function TableUtil.DeepCopy(_value)
+	return _copy(_value, {})
+end
+
+function TableUtil.DeepEqual(_left, _right)
+	return _equal(_left, _right, {})
+end
+
+function TableUtil.DeepFreeze(_value)
+	return _freeze(_value, {})
+end
+
+function TableUtil.Reconcile(_target, _template)
+	for _key, _default in _template do
+		local _current = _target[_key]
+
+		if _current == nil then
+			_target[_key] = TableUtil.DeepCopy(_default)
+		elseif type(_current) == "table" and type(_default) == "table" then
+			TableUtil.Reconcile(_current, _default)
+		end
+	end
+
+	return _target
+end
+
+function TableUtil.GetPath(_root, _path)
+	local _cursor = _root
+
+	for _index = 1, #_path do
+		if type(_cursor) ~= "table" then
+			return nil
+		end
+
+		_cursor = _cursor[_path[_index]]
+	end
+
+	return _cursor
+end
+
+function TableUtil.SetPath(_root, _path, _value)
+	assert(#_path > 0, "TableUtil.SetPath expects a non-empty path")
+
+	local _cursor = _root
+
+	for _index = 1, #_path - 1 do
+		local _key = _path[_index]
+		local _next = _cursor[_key]
+
+		if type(_next) ~= "table" then
+			_next = {}
+			_cursor[_key] = _next
+		end
+
+		_cursor = _next
+	end
+
+	_cursor[_path[#_path]] = _value
+	return _root
+end
+
+function TableUtil.RemovePath(_root, _path)
+	if #_path == 0 then
+		return false
+	end
+
+	local _cursor = _root
+
+	for _index = 1, #_path - 1 do
+		_cursor = _cursor[_path[_index]]
+
+		if type(_cursor) ~= "table" then
+			return false
+		end
+	end
+
+	local _key = _path[#_path]
+	local _existed = _cursor[_key] ~= nil
+	_cursor[_key] = nil
+
+	return _existed
+end
+
+function TableUtil.ArrayRemove(_array, _value)
+	local _index = table.find(_array, _value)
+
+	if not _index then
+		return false
+	end
+
+	table.remove(_array, _index)
+	return true
+end
+
+function TableUtil.Count(_dictionary)
+	local _count = 0
+
+	for _ in _dictionary do
+		_count += 1
+	end
+
+	return _count
+end
+
+function TableUtil.ShallowCopy(_source)
+	local _result = {}
+
+	for _key, _value in _source do
+		_result[_key] = _value
+	end
+
+	return _result
+end
+
+return table.freeze(TableUtil)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+					</Item>
+				</Item>
+			</Item>
+		</Item>
+		<Item class="Folder" referent="RBX30">
+			<Properties>
+				<string name="Name">ServerScriptService</string>
+			</Properties>
+			<Item class="Script" referent="RBX31">
+				<Properties>
+					<string name="Name">AxiomServer</string>
+					<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = require(ReplicatedStorage:WaitForChild("Axiom"))
+local Config = require(ReplicatedStorage.Axiom.Shared.Config)
+local Kernel = require(ReplicatedStorage.Axiom.Shared.Runtime.Kernel)
+
+-- Main
+
+local Runtime = Kernel.new("AxiomServer", Config.Diagnostics.LogLevel)
+Axiom.RegisterRuntime("Server", Runtime)
+Runtime:Load(script.Services, false)
+Runtime:Boot()
+
+local function _shutdown()
+	Runtime:Shutdown()
+end
+
+game:BindToClose(_shutdown)
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+				</Properties>
+				<Item class="Folder" referent="RBX32">
+					<Properties>
+						<string name="Name">Data</string>
+					</Properties>
+					<Item class="ModuleScript" referent="RBX33">
+						<Properties>
+							<string name="Name">DataGuard</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Config = require(ReplicatedStorage:WaitForChild("Axiom").Shared.Config)
+
+-- Main
+
+local DataGuard = {}
+
+-- Private Methods
+
+local function _walk(_value, _path, _depth, _context)
+	if _depth > Config.Data.MaximumDepth then
+		return false, _path .. " exceeds the maximum table depth"
+	end
+
+	local _kind = type(_value)
+
+	if _kind == "nil" or _kind == "boolean" then
+		_context.Bytes += 1
+		return true
+	elseif _kind == "number" then
+		if _value ~= _value or math.abs(_value) == math.huge then
+			return false, _path .. " contains a non-finite number"
+		end
+
+		_context.Bytes += 8
+		return true
+	elseif _kind == "string" then
+		_context.Bytes += #_value + 2
+		return _context.Bytes <= Config.Data.MaximumEstimatedBytes, _path .. " exceeds the estimated data size limit"
+	elseif _kind ~= "table" then
+		return false, _path .. " contains unsupported type " .. typeof(_value)
+	end
+
+	if _context.Stack[_value] then
+		return false, _path .. " contains a cyclic table reference"
+	end
+
+	_context.Stack[_value] = true
+
+	for _key, _child in _value do
+		local _keyType = type(_key)
+
+		if _keyType == "string" then
+			_context.Bytes += #_key + 2
+		elseif _keyType == "number" and _key % 1 == 0 then
+			_context.Bytes += 8
+		else
+			_context.Stack[_value] = nil
+			return false, _path .. " contains an unsupported table key"
+		end
+
+		_context.Entries += 1
+
+		if _context.Entries > Config.Data.MaximumEntries then
+			_context.Stack[_value] = nil
+			return false, _path .. " exceeds the entry limit"
+		elseif _context.Bytes > Config.Data.MaximumEstimatedBytes then
+			_context.Stack[_value] = nil
+			return false, _path .. " exceeds the estimated data size limit"
+		end
+
+		local _accepted, _message = _walk(_child, _path .. "." .. tostring(_key), _depth + 1, _context)
+
+		if not _accepted then
+			_context.Stack[_value] = nil
+			return false, _message
+		end
+	end
+
+	_context.Stack[_value] = nil
+	return true
+end
+
+-- Public Methods
+
+function DataGuard.Validate(_value)
+	local _context = {
+		Bytes = 0,
+		Entries = 0,
+		Stack = {},
+	}
+
+	local _accepted, _message = _walk(_value, "Data", 0, _context)
+	return _accepted, _message, _context.Bytes
+end
+
+function DataGuard.Assert(_value)
+	local _accepted, _message = DataGuard.Validate(_value)
+	assert(_accepted, _message)
+	return _value
+end
+
+return table.freeze(DataGuard)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX34">
+						<Properties>
+							<string name="Name">Profile</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local DataGuard = require(script.Parent.DataGuard)
+local Signal = require(Axiom.Shared.Utility.Signal)
+local TableUtil = require(Axiom.Shared.Utility.TableUtil)
+
+-- Main
+
+local Profile = {}
+Profile.__index = Profile
+
+-- Private Methods
+
+local function _normalizePath(_path)
+	if type(_path) == "string" or type(_path) == "number" then
+		return { _path }
+	end
+
+	assert(type(_path) == "table" and #_path > 0, "Profile path must be a key or non-empty key array")
+	return _path
+end
+
+local function _markDirty(_self)
+	_self._dirty = true
+	_self._revision += 1
+end
+
+local function _toString(_self)
+	return string.format("Profile<%s:%s>", _self.Key, _self._active and "Active" or "Released")
+end
+
+-- Constructor
+
+function Profile.new(_store, _key, _data, _metadata)
+	local _resolvedMetadata = _metadata or {}
+
+	return setmetatable({
+		_store = _store,
+		_active = true,
+		_releasing = false,
+		_dirty = false,
+		_saving = false,
+		_saveAgain = false,
+		_revision = _resolvedMetadata.Revision or 0,
+		_lastSaveClock = os.clock(),
+		_lastSaveUnix = _resolvedMetadata.LastSave or 0,
+		_metadata = _resolvedMetadata,
+		Key = _key,
+		Data = _data,
+		Changed = Signal.new(),
+		Releasing = Signal.new(),
+		Released = Signal.new(),
+	}, Profile)
+end
+
+-- Public Methods
+
+function Profile:Get(_path)
+	if _path == nil then
+		return self.Data
+	end
+
+	return TableUtil.GetPath(self.Data, _normalizePath(_path))
+end
+
+function Profile:Set(_path, _value)
+	assert(self._active and not self._releasing, "Cannot mutate an inactive profile")
+	DataGuard.Assert(_value)
+
+	local _normalized = _normalizePath(_path)
+	local _previous = TableUtil.GetPath(self.Data, _normalized)
+	local _next = TableUtil.DeepCopy(_value)
+
+	TableUtil.SetPath(self.Data, _normalized, _next)
+	_markDirty(self)
+	self.Changed:Fire(_normalized, _next, _previous, self._revision)
+
+	return _next
+end
+
+function Profile:Remove(_path)
+	assert(self._active and not self._releasing, "Cannot mutate an inactive profile")
+
+	local _normalized = _normalizePath(_path)
+	local _previous = TableUtil.GetPath(self.Data, _normalized)
+
+	if _previous == nil then
+		return false
+	end
+
+	TableUtil.RemovePath(self.Data, _normalized)
+	_markDirty(self)
+	self.Changed:Fire(_normalized, nil, _previous, self._revision)
+
+	return true
+end
+
+function Profile:Update(_path, _callback)
+	assert(type(_callback) == "function", "Profile:Update expects a callback")
+
+	local _current = TableUtil.DeepCopy(self:Get(_path))
+	return self:Set(_path, _callback(_current))
+end
+
+function Profile:Increment(_path, _amount)
+	local _resolvedAmount = _amount or 1
+	local _current = self:Get(_path) or 0
+
+	assert(type(_current) == "number" and type(_resolvedAmount) == "number", "Profile:Increment requires numbers")
+	return self:Set(_path, _current + _resolvedAmount)
+end
+
+function Profile:Reconcile(_template)
+	assert(self._active and not self._releasing, "Cannot mutate an inactive profile")
+
+	TableUtil.Reconcile(self.Data, _template)
+	_markDirty(self)
+	return self.Data
+end
+
+function Profile:MarkDirty()
+	assert(self._active and not self._releasing, "Cannot mutate an inactive profile")
+	_markDirty(self)
+end
+
+function Profile:SaveAsync()
+	assert(self._active, "Cannot save an inactive profile")
+	return self._store:SaveAsync(self)
+end
+
+function Profile:ReleaseAsync()
+	return self._store:ReleaseAsync(self)
+end
+
+function Profile:IsActive()
+	return self._active
+end
+
+function Profile:IsDirty()
+	return self._dirty
+end
+
+function Profile:GetRevision()
+	return self._revision
+end
+
+function Profile:GetMetadata()
+	return TableUtil.DeepCopy(self._metadata)
+end
+
+function Profile:Destroy()
+	if self._active then
+		self:ReleaseAsync()
+	end
+end
+
+Profile.__tostring = _toString
+
+return table.freeze(Profile)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX35">
+						<Properties>
+							<string name="Name">ProfileStore</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Config = require(Axiom.Shared.Config)
+local DataGuard = require(script.Parent.DataGuard)
+local Profile = require(script.Parent.Profile)
+local Signal = require(Axiom.Shared.Utility.Signal)
+local TableUtil = require(Axiom.Shared.Utility.TableUtil)
+
+-- Main
+
+local ProfileStore = {}
+ProfileStore.__index = ProfileStore
+
+-- Private Methods
+
+local function _waitForRetry(_attempt)
+	local _base = Config.Data.RetryBaseDelay * (2 ^ math.max(0, _attempt - 1))
+	local _jitter = Random.new():NextNumber(0, 0.35)
+	task.wait(math.min(12, _base + _jitter))
+end
+
+local function _retry(_attempts, _callback)
+	local _lastError
+
+	for _attempt = 1, _attempts do
+		local _success, _result = pcall(_callback)
+
+		if _success then
+			return true, _result
+		end
+
+		_lastError = _result
+
+		if _attempt < _attempts then
+			_waitForRetry(_attempt)
+		end
+	end
+
+	return false, _lastError
+end
+
+local function _isOwnedSession(_record)
+	local _session = _record and _record.Meta and _record.Meta.Session
+	return _session and _session.JobId == game.JobId and _session.PlaceId == game.PlaceId
+end
+
+local function _isLocked(_record)
+	local _session = _record and _record.Meta and _record.Meta.Session
+
+	if not _session or _isOwnedSession(_record) then
+		return false
+	end
+
+	return os.time() - (_session.Heartbeat or 0) < Config.Data.LockTimeout
+end
+
+local function _migrate(_self, _data, _version)
+	local _current = _version or 0
+	local _target = _self._template.Version
+
+	if _current > _target then
+		error(string.format("Stored schema version %d is newer than runtime version %d", _current, _target))
+	end
+
+	while _current < _target do
+		local _nextVersion = _current + 1
+		local _migration = _self._migrations[_nextVersion]
+
+		if _migration then
+			local _result = _migration(_data)
+
+			if _result ~= nil then
+				_data = _result
+			end
+		end
+
+		_current = _nextVersion
+	end
+
+	TableUtil.Reconcile(_data, _self._template.Data)
+	return _data, _target
+end
+
+local function _record(_self, _data, _revision, _release)
+	return {
+		Meta = {
+			Version = _self._template.Version,
+			Revision = _revision,
+			LastSave = os.time(),
+			Session = _release and nil or {
+				JobId = game.JobId,
+				PlaceId = game.PlaceId,
+				Heartbeat = os.time(),
+			},
+		},
+		Data = TableUtil.DeepCopy(_data),
+	}
+end
+
+local function _mockLoad(_self, _key)
+	local _stored = _self._mock[_key]
+
+	if not _stored then
+		_stored = _record(_self, TableUtil.DeepCopy(_self._template.Data), 0, false)
+		_self._mock[_key] = TableUtil.DeepCopy(_stored)
+	end
+
+	local _data, _version = _migrate(_self, TableUtil.DeepCopy(_stored.Data), _stored.Meta.Version)
+	local _metadata = TableUtil.DeepCopy(_stored.Meta)
+	_metadata.Version = _version
+
+	return Profile.new(_self, _key, _data, _metadata)
+end
+
+local function _loadRecord(_self, _key)
+	local _locked = false
+
+	local function _update()
+		return _self._dataStore:UpdateAsync(_key, function(_stored)
+			if _isLocked(_stored) then
+				_locked = true
+				return nil
+			end
+
+			_locked = false
+
+			local _data = _stored and _stored.Data or TableUtil.DeepCopy(_self._template.Data)
+			local _meta = _stored and _stored.Meta or {}
+			local _migrated = _migrate(_self, TableUtil.DeepCopy(_data), _meta.Version)
+			return _record(_self, _migrated, _meta.Revision or 0, false)
+		end)
+	end
+
+	local _success, _result = _retry(Config.Data.LoadAttempts, _update)
+
+	if not _success then
+		return nil, "LOAD_FAILED: " .. tostring(_result)
+	elseif _locked then
+		return nil, "SESSION_LOCKED"
+	elseif not _result then
+		return nil, "LOAD_CANCELLED"
+	end
+
+	return _result
+end
+
+local function _finishRelease(_self, _profile)
+	_profile._active = false
+	_profile._releasing = false
+	_self._loaded[_profile.Key] = nil
+	_profile.Released:Fire()
+	_self.ProfileReleased:Fire(_profile)
+	_profile.Changed:Destroy()
+	_profile.Releasing:Destroy()
+	_profile.Released:Destroy()
+end
+
+local function _toString(_self)
+	local _count = 0
+
+	for _ in _self._loaded do
+		_count += 1
+	end
+
+	return string.format("ProfileStore<%s:%d>", _self._name, _count)
+end
+
+-- Constructor
+
+function ProfileStore.new(_name, _template, _migrations, _logger)
+	assert(type(_name) == "string" and _name ~= "", "ProfileStore name is required")
+	assert(type(_template) == "table" and type(_template.Data) == "table", "ProfileStore template is invalid")
+
+	local _mockMode = RunService:IsStudio() and Config.Data.UseMockInStudio
+
+	return setmetatable({
+		_name = _name,
+		_template = _template,
+		_migrations = _migrations or {},
+		_logger = _logger,
+		_dataStore = not _mockMode and DataStoreService:GetDataStore(_name) or nil,
+		_mockMode = _mockMode,
+		_mock = {},
+		_loaded = {},
+		_loading = {},
+		ProfileLoaded = Signal.new(),
+		ProfileReleased = Signal.new(),
+	}, ProfileStore)
+end
+
+-- Public Methods
+
+function ProfileStore:LoadAsync(_key)
+	assert(type(_key) == "string" and _key ~= "", "ProfileStore key is required")
+
+	if self._loaded[_key] then
+		return self._loaded[_key]
+	elseif self._loading[_key] then
+		local _loading = self._loading[_key]
+		local _success, _profile, _message = _loading:Wait(Config.Data.ReleaseTimeout)
+		return _success and _profile or nil, _success and _message or _profile
+	end
+
+	local _loading = Signal.new()
+	self._loading[_key] = _loading
+
+	local _profile
+	local _error
+
+	if self._mockMode then
+		_profile = _mockLoad(self, _key)
+	else
+		local _stored
+		_stored, _error = _loadRecord(self, _key)
+
+		if _stored then
+			_profile = Profile.new(self, _key, _stored.Data, _stored.Meta)
+		end
+	end
+
+	self._loading[_key] = nil
+
+	if _profile then
+		self._loaded[_key] = _profile
+		_loading:Fire(_profile)
+		self.ProfileLoaded:Fire(_profile)
+	else
+		_loading:Fire(nil, _error)
+	end
+
+	_loading:Destroy()
+	return _profile, _error
+end
+
+function ProfileStore:SaveAsync(_profile)
+	assert(getmetatable(_profile) == Profile, "ProfileStore:SaveAsync expects one of its profiles")
+	assert(_profile._store == self, "Profile belongs to another store")
+	assert(_profile._active, "Cannot save an inactive profile")
+
+	if _profile._saving then
+		_profile._saveAgain = true
+		return false, "SAVE_QUEUED"
+	end
+
+	_profile._saving = true
+	local _revision = _profile._revision
+	local _snapshot = TableUtil.DeepCopy(_profile.Data)
+	local _success
+	local _result
+	local _valid, _validationMessage = DataGuard.Validate(_snapshot)
+
+	if not _valid then
+		_profile._saving = false
+		self._logger:Warn("Profile validation failed", _profile.Key, _validationMessage)
+		return false, _validationMessage
+	end
+
+	if self._mockMode then
+		self._mock[_profile.Key] = _record(self, _snapshot, _revision, false)
+		_success = true
+	else
+		local _lostOwnership = false
+
+		local function _update()
+			return self._dataStore:UpdateAsync(_profile.Key, function(_stored)
+				if _stored and not _isOwnedSession(_stored) then
+					_lostOwnership = true
+					return nil
+				end
+
+				return _record(self, _snapshot, _revision, false)
+			end)
+		end
+
+		_success, _result = _retry(Config.Data.SaveAttempts, _update)
+
+		if _lostOwnership then
+			_success = false
+			_result = "SESSION_OWNERSHIP_LOST"
+		end
+	end
+
+	_profile._saving = false
+
+	if _success then
+		_profile._lastSaveClock = os.clock()
+		_profile._lastSaveUnix = os.time()
+
+		if _profile._revision == _revision then
+			_profile._dirty = false
+		end
+	else
+		self._logger:Warn("Profile save failed", _profile.Key, _result)
+	end
+
+	if _profile._saveAgain and _profile._active and not _profile._releasing then
+		_profile._saveAgain = false
+
+		local function _saveAgain()
+			self:SaveAsync(_profile)
+		end
+
+		task.defer(_saveAgain)
+	end
+
+	return _success, _result
+end
+
+function ProfileStore:ReleaseAsync(_profile)
+	assert(getmetatable(_profile) == Profile, "ProfileStore:ReleaseAsync expects one of its profiles")
+
+	if not _profile._active then
+		return true
+	elseif _profile._releasing then
+		local _success = _profile.Released:Wait(Config.Data.ReleaseTimeout)
+		return _success
+	end
+
+	_profile._releasing = true
+	_profile.Releasing:Fire()
+
+	while _profile._saving do
+		task.wait()
+	end
+
+	local _snapshot = TableUtil.DeepCopy(_profile.Data)
+	local _revision = _profile._revision
+	local _success
+	local _result
+	local _valid, _validationMessage = DataGuard.Validate(_snapshot)
+
+	if not _valid then
+		self._logger:Warn("Profile release validation failed", _profile.Key, _validationMessage)
+		_finishRelease(self, _profile)
+		return false, _validationMessage
+	end
+
+	if self._mockMode then
+		self._mock[_profile.Key] = _record(self, _snapshot, _revision, true)
+		_success = true
+	else
+		local _lostOwnership = false
+
+		local function _update()
+			return self._dataStore:UpdateAsync(_profile.Key, function(_stored)
+				if _stored and not _isOwnedSession(_stored) then
+					_lostOwnership = true
+					return nil
+				end
+
+				return _record(self, _snapshot, _revision, true)
+			end)
+		end
+
+		_success, _result = _retry(Config.Data.SaveAttempts, _update)
+
+		if _lostOwnership then
+			_success = false
+			_result = "SESSION_OWNERSHIP_LOST"
+		end
+	end
+
+	if not _success then
+		self._logger:Warn("Profile release failed", _profile.Key, _result)
+	end
+
+	_finishRelease(self, _profile)
+	return _success, _result
+end
+
+function ProfileStore:GetLoaded(_key)
+	return self._loaded[_key]
+end
+
+function ProfileStore:GetLoadedProfiles()
+	local _profiles = {}
+
+	for _, _profile in self._loaded do
+		table.insert(_profiles, _profile)
+	end
+
+	return _profiles
+end
+
+function ProfileStore:IsMock()
+	return self._mockMode
+end
+
+function ProfileStore:Destroy()
+	for _, _profile in self:GetLoadedProfiles() do
+		self:ReleaseAsync(_profile)
+	end
+
+	self.ProfileLoaded:Destroy()
+	self.ProfileReleased:Destroy()
+end
+
+ProfileStore.__tostring = _toString
+
+return table.freeze(ProfileStore)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX36">
+						<Properties>
+							<string name="Name">Replica</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Signal = require(Axiom.Shared.Utility.Signal)
+local TableUtil = require(Axiom.Shared.Utility.TableUtil)
+
+-- Main
+
+local Replica = {}
+Replica.__index = Replica
+
+-- Private Methods
+
+local function _normalizePath(_path)
+	if type(_path) == "string" or type(_path) == "number" then
+		return { _path }
+	end
+
+	assert(type(_path) == "table" and #_path > 0, "Replica path must be a key or non-empty key array")
+	return table.clone(_path)
+end
+
+local function _toString(_self)
+	return string.format("Replica<%s:%d>", _self.Key, _self.Id)
+end
+
+-- Constructor
+
+function Replica.new(_service, _id, _key, _initialState, _options)
+	local _resolved = _options or {}
+
+	return setmetatable({
+		_service = _service,
+		_destroyed = false,
+		_all = _resolved.ReplicateTo == "All",
+		_subscribers = {},
+		_pending = {},
+		Id = _id,
+		Key = _key,
+		State = TableUtil.DeepCopy(_initialState or {}),
+		Revision = 0,
+		Changed = Signal.new(),
+		Destroyed = Signal.new(),
+	}, Replica)
+end
+
+-- Public Methods
+
+function Replica:Get(_path)
+	if _path == nil then
+		return self.State
+	end
+
+	return TableUtil.GetPath(self.State, _normalizePath(_path))
+end
+
+function Replica:Set(_path, _value)
+	assert(not self._destroyed, "Replica is destroyed")
+
+	local _normalized = _normalizePath(_path)
+	local _previous = TableUtil.GetPath(self.State, _normalized)
+	local _copied = TableUtil.DeepCopy(_value)
+
+	TableUtil.SetPath(self.State, _normalized, _copied)
+	self.Revision += 1
+
+	local _operation = {
+		Kind = "Set",
+		Path = _normalized,
+		Value = TableUtil.DeepCopy(_copied),
+		Revision = self.Revision,
+	}
+
+	table.insert(self._pending, _operation)
+	self.Changed:Fire(_normalized, _copied, _previous, self.Revision)
+	self._service:_MarkDirty(self)
+
+	return _copied
+end
+
+function Replica:Remove(_path)
+	assert(not self._destroyed, "Replica is destroyed")
+
+	local _normalized = _normalizePath(_path)
+	local _previous = TableUtil.GetPath(self.State, _normalized)
+
+	if _previous == nil then
+		return false
+	end
+
+	TableUtil.RemovePath(self.State, _normalized)
+	self.Revision += 1
+
+	table.insert(self._pending, {
+		Kind = "Remove",
+		Path = _normalized,
+		Revision = self.Revision,
+	})
+
+	self.Changed:Fire(_normalized, nil, _previous, self.Revision)
+	self._service:_MarkDirty(self)
+
+	return true
+end
+
+function Replica:Update(_path, _callback)
+	assert(type(_callback) == "function", "Replica:Update expects a callback")
+
+	local _current = self:Get(_path)
+	local _next = _callback(TableUtil.DeepCopy(_current))
+	return self:Set(_path, _next)
+end
+
+function Replica:Subscribe(_player)
+	assert(typeof(_player) == "Instance" and _player:IsA("Player"), "Replica:Subscribe expects a Player")
+
+	if self._subscribers[_player] then
+		return false
+	end
+
+	self._subscribers[_player] = true
+	self._service:_SendSnapshot(self, _player)
+	return true
+end
+
+function Replica:Unsubscribe(_player)
+	if not self._subscribers[_player] then
+		return false
+	end
+
+	self._subscribers[_player] = nil
+	self._service:_SendDestroy(self, _player)
+	return true
+end
+
+function Replica:IsSubscribed(_player)
+	return self._subscribers[_player] == true
+end
+
+function Replica:GetSubscribers()
+	local _players = {}
+
+	for _player in self._subscribers do
+		table.insert(_players, _player)
+	end
+
+	return _players
+end
+
+function Replica:IsGlobal()
+	return self._all
+end
+
+function Replica:Destroy()
+	if self._destroyed then
+		return
+	end
+
+	self._destroyed = true
+	self._service:_DestroyReplica(self)
+	self.Destroyed:Fire()
+	self.Changed:Destroy()
+	self.Destroyed:Destroy()
+	table.clear(self._pending)
+	table.clear(self._subscribers)
+end
+
+Replica.__tostring = _toString
+
+return table.freeze(Replica)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+				</Item>
+				<Item class="Folder" referent="RBX37">
+					<Properties>
+						<string name="Name">Services</string>
+					</Properties>
+					<Item class="ModuleScript" referent="RBX38">
+						<Properties>
+							<string name="Name">ComponentService</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local ComponentBinder = require(Axiom.Shared.Runtime.ComponentBinder)
+local Signal = require(Axiom.Shared.Utility.Signal)
+
+-- Main
+
+local ComponentService = {}
+ComponentService.__index = ComponentService
+ComponentService.Name = "ComponentService"
+ComponentService.Priority = -300
+ComponentService.Dependencies = {}
+
+-- Constructor
+
+function ComponentService.new()
+	return setmetatable({
+		_kernel = nil,
+		_binders = {},
+		_started = false,
+		Registered = Signal.new(),
+		Unregistered = Signal.new(),
+	}, ComponentService)
+end
+
+-- Lifecycle Methods
+
+function ComponentService:Init(_kernel)
+	self._kernel = _kernel
+end
+
+function ComponentService:Start()
+	self._started = true
+
+	for _, _binder in self._binders do
+		_binder:Start()
+	end
+end
+
+-- Public Methods
+
+function ComponentService:Register(_tag, _class)
+	assert(self._binders[_tag] == nil, "Component tag is already registered: " .. tostring(_tag))
+
+	local _binder = ComponentBinder.new(_tag, _class, self._kernel)
+	self._binders[_tag] = _binder
+
+	if self._started then
+		_binder:Start()
+	end
+
+	self.Registered:Fire(_tag, _binder)
+	return _binder
+end
+
+function ComponentService:Unregister(_tag)
+	local _binder = self._binders[_tag]
+
+	if not _binder then
+		return false
+	end
+
+	self._binders[_tag] = nil
+	self.Unregistered:Fire(_tag, _binder)
+	_binder:Destroy()
+
+	return true
+end
+
+function ComponentService:GetBinder(_tag)
+	return self._binders[_tag]
+end
+
+function ComponentService:Get(_tag, _instance)
+	local _binder = self._binders[_tag]
+	return _binder and _binder:Get(_instance) or nil
+end
+
+function ComponentService:Destroy()
+	local _tags = {}
+
+	for _tag in self._binders do
+		table.insert(_tags, _tag)
+	end
+
+	for _, _tag in _tags do
+		self:Unregister(_tag)
+	end
+
+	self.Registered:Destroy()
+	self.Unregistered:Destroy()
+end
+
+return table.freeze(ComponentService)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX39">
+						<Properties>
+							<string name="Name">DataService</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Config = require(Axiom.Shared.Config)
+local DataTemplate = require(Axiom.Definitions.DataTemplate)
+local Janitor = require(Axiom.Shared.Utility.Janitor)
+local Migrations = require(Axiom.Definitions.Migrations)
+local ProfileStore = require(script.Parent.Parent.Data.ProfileStore)
+local Scheduler = require(Axiom.Shared.Utility.Scheduler)
+local Signal = require(Axiom.Shared.Utility.Signal)
+
+-- Main
+
+local DataService = {}
+DataService.__index = DataService
+DataService.Name = "DataService"
+DataService.Priority = -400
+DataService.Dependencies = {}
+
+-- Private Methods
+
+local function _key(_player)
+	return Config.Data.KeyPrefix .. tostring(_player.UserId)
+end
+
+local function _loadPlayer(_self, _player)
+	local _profile, _message = _self._store:LoadAsync(_key(_player))
+
+	if not _profile then
+		_self.ProfileFailed:Fire(_player, _message)
+
+		if _player.Parent == Players then
+			_player:Kick("Your data could not be loaded safely. Please reconnect.")
+		end
+
+		return
+	end
+
+	if _player.Parent ~= Players then
+		_profile:ReleaseAsync()
+		return
+	end
+
+	_self._profiles[_player] = _profile
+	_self.ProfileLoaded:Fire(_player, _profile)
+end
+
+local function _releasePlayer(_self, _player)
+	local _profile = _self._profiles[_player]
+
+	if not _profile then
+		return
+	end
+
+	_self._profiles[_player] = nil
+	_profile:ReleaseAsync()
+	_self.ProfileReleased:Fire(_player, _profile)
+end
+
+local function _autosave(_self)
+	local _now = os.clock()
+
+	for _, _profile in _self._profiles do
+		if _profile:IsActive() and _now - _profile._lastSaveClock >= Config.Data.AutoSaveInterval then
+			local function _save()
+				_profile:SaveAsync()
+			end
+
+			task.spawn(_save)
+		end
+	end
+end
+
+local function _shutdown(_self)
+	if _self._shuttingDown then
+		return
+	end
+
+	_self._shuttingDown = true
+	_self._scheduler:Stop()
+
+	local _remaining = 0
+	local _completed = Signal.new()
+
+	for _player in _self._profiles do
+		_remaining += 1
+
+		local function _release()
+			_releasePlayer(_self, _player)
+			_remaining -= 1
+			_completed:Fire()
+		end
+
+		task.spawn(_release)
+	end
+
+	local _startedAt = os.clock()
+
+	while _remaining > 0 and os.clock() - _startedAt < Config.Runtime.ShutdownTimeout do
+		_completed:Wait(1)
+	end
+
+	_completed:Destroy()
+end
+
+-- Constructor
+
+function DataService.new()
+	return setmetatable({
+		_kernel = nil,
+		_logger = nil,
+		_store = nil,
+		_profiles = {},
+		_scheduler = Scheduler.new(),
+		_janitor = Janitor.new(),
+		_shuttingDown = false,
+		ProfileLoaded = Signal.new(),
+		ProfileReleased = Signal.new(),
+		ProfileFailed = Signal.new(),
+	}, DataService)
+end
+
+-- Lifecycle Methods
+
+function DataService:Init(_kernel)
+	self._kernel = _kernel
+	self._logger = _kernel:GetLogger():Child(self.Name)
+	self._store = ProfileStore.new(Config.Data.StoreName, DataTemplate, Migrations, self._logger)
+
+	local function _autosaveJob()
+		_autosave(self)
+	end
+
+	self._scheduler:Add("DataAutosave", 1, _autosaveJob, {
+		Priority = 100,
+		MaxCatchUp = 1,
+	})
+end
+
+function DataService:Start()
+	local function _playerAdded(_player)
+		local function _load()
+			_loadPlayer(self, _player)
+		end
+
+		task.spawn(_load)
+	end
+
+	local function _playerRemoving(_player)
+		local function _release()
+			_releasePlayer(self, _player)
+		end
+
+		task.spawn(_release)
+	end
+
+	self._janitor:Add(Players.PlayerAdded:Connect(_playerAdded))
+	self._janitor:Add(Players.PlayerRemoving:Connect(_playerRemoving))
+	self._scheduler:Start()
+
+	for _, _player in Players:GetPlayers() do
+		_playerAdded(_player)
+	end
+
+	self._logger:Info(self._store:IsMock() and "Using in-memory Studio profiles" or "Using persistent DataStore profiles")
+end
+
+-- Public Methods
+
+function DataService:GetProfile(_player)
+	return self._profiles[_player]
+end
+
+function DataService:AwaitProfile(_player, _timeout)
+	local _profile = self._profiles[_player]
+
+	if _profile then
+		return _profile
+	end
+
+	local _thread = coroutine.running()
+	local _connection
+	local _completed = false
+
+	local function _loaded(_loadedPlayer, _loadedProfile)
+		if not _completed and _loadedPlayer == _player then
+			_completed = true
+			_connection:Disconnect()
+			task.spawn(_thread, _loadedProfile)
+		end
+	end
+
+	_connection = self.ProfileLoaded:Connect(_loaded)
+
+	local function _expire()
+		if not _completed then
+			_completed = true
+			_connection:Disconnect()
+			task.spawn(_thread, nil)
+		end
+	end
+
+	task.delay(_timeout or Config.Runtime.LoadTimeout, _expire)
+	return coroutine.yield()
+end
+
+function DataService:GetStore()
+	return self._store
+end
+
+function DataService:Destroy()
+	_shutdown(self)
+	self._janitor:Destroy()
+	self._scheduler:Destroy()
+	self.ProfileLoaded:Destroy()
+	self.ProfileReleased:Destroy()
+	self.ProfileFailed:Destroy()
+end
+
+return table.freeze(DataService)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX40">
+						<Properties>
+							<string name="Name">DiagnosticsService</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+
+-- Imports
+
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Axiom").Shared.Config)
+local Janitor = require(game.ReplicatedStorage.Axiom.Shared.Utility.Janitor)
+local RingBuffer = require(game.ReplicatedStorage.Axiom.Shared.Utility.RingBuffer)
+local Signal = require(game.ReplicatedStorage.Axiom.Shared.Utility.Signal)
+local TestRunner = require(script.Parent.Parent.Tests.TestRunner)
+
+-- Main
+
+local DiagnosticsService = {}
+DiagnosticsService.__index = DiagnosticsService
+DiagnosticsService.Name = "DiagnosticsService"
+DiagnosticsService.Priority = 1000
+DiagnosticsService.Dependencies = { "NetworkService" }
+
+-- Private Methods
+
+local function _average(_values)
+	if #_values == 0 then
+		return 0
+	end
+
+	local _total = 0
+
+	for _, _value in _values do
+		_total += _value
+	end
+
+	return _total / #_values
+end
+
+local function _aggregateNetwork(_sessions)
+	local _result = {
+		Players = 0,
+		SentPackets = 0,
+		SentBytes = 0,
+		ReceivedPackets = 0,
+		ReceivedBytes = 0,
+		StrikeScore = 0,
+	}
+
+	for _, _session in _sessions do
+		_result.Players += 1
+		_result.SentPackets += _session.SentPackets
+		_result.SentBytes += _session.SentBytes
+		_result.ReceivedPackets += _session.ReceivedPackets
+		_result.ReceivedBytes += _session.ReceivedBytes
+		_result.StrikeScore += _session.StrikeScore
+	end
+
+	return _result
+end
+
+local function _report(_self)
+	local _report = _self:GetReport()
+	_self.Reported:Fire(_report)
+
+	if Config.Diagnostics.PrintReports then
+		_self._logger:Info(string.format(
+			"Heartbeat %.2fms | Memory %.1fMB | Network %.1fKB sent / %.1fKB received",
+			_report.Heartbeat.AverageMilliseconds,
+			_report.MemoryMegabytes,
+			_report.Network.SentBytes / 1024,
+			_report.Network.ReceivedBytes / 1024
+		))
+	end
+end
+
+-- Constructor
+
+function DiagnosticsService.new()
+	return setmetatable({
+		_kernel = nil,
+		_logger = nil,
+		_network = nil,
+		_heartbeat = RingBuffer.new(Config.Diagnostics.SampleWindow),
+		_counters = {},
+		_gauges = {},
+		_lastReport = os.clock(),
+		_janitor = Janitor.new(),
+		Reported = Signal.new(),
+	}, DiagnosticsService)
+end
+
+-- Lifecycle Methods
+
+function DiagnosticsService:Init(_kernel)
+	self._kernel = _kernel
+	self._logger = _kernel:GetLogger():Child(self.Name)
+	self._network = _kernel:Get("NetworkService")
+end
+
+function DiagnosticsService:Start()
+	if not Config.Diagnostics.Enabled then
+		return
+	end
+
+	local function _heartbeat(_deltaTime)
+		self._heartbeat:Push(_deltaTime * 1000)
+
+		if os.clock() - self._lastReport >= Config.Diagnostics.ReportInterval then
+			self._lastReport = os.clock()
+			_report(self)
+		end
+	end
+
+	local function _rejected(_, _category)
+		self:Increment("Network.Rejected." .. _category)
+	end
+
+	self._janitor:Add(RunService.Heartbeat:Connect(_heartbeat))
+	self._janitor:Add(self._network.PacketRejected:Connect(_rejected))
+
+	if RunService:IsStudio() and Config.Diagnostics.RunTestsInStudio then
+		local _runner = TestRunner.new(self._logger:Child("Tests"))
+		_runner:Run(script.Parent.Parent.Tests)
+	end
+end
+
+-- Public Methods
+
+function DiagnosticsService:Increment(_name, _amount)
+	self._counters[_name] = (self._counters[_name] or 0) + (_amount or 1)
+	return self._counters[_name]
+end
+
+function DiagnosticsService:SetGauge(_name, _value)
+	assert(type(_value) == "number", "Diagnostic gauge values must be numbers")
+	self._gauges[_name] = _value
+	return _value
+end
+
+function DiagnosticsService:Measure(_name, _callback, ...)
+	assert(type(_callback) == "function", "DiagnosticsService:Measure expects a callback")
+
+	local _startedAt = os.clock()
+	local _result = table.pack(xpcall(_callback, debug.traceback, ...))
+	local _elapsed = (os.clock() - _startedAt) * 1000
+
+	self:SetGauge("Timing." .. _name .. ".LastMs", _elapsed)
+	self:SetGauge("Timing." .. _name .. ".PeakMs", math.max(self._gauges["Timing." .. _name .. ".PeakMs"] or 0, _elapsed))
+	self:Increment("Timing." .. _name .. ".Calls")
+
+	if not _result[1] then
+		error(_result[2], 2)
+	end
+
+	return table.unpack(_result, 2, _result.n)
+end
+
+function DiagnosticsService:GetReport()
+	local _heartbeat = self._heartbeat:ToArray()
+	local _peak = 0
+
+	for _, _value in _heartbeat do
+		_peak = math.max(_peak, _value)
+	end
+
+	return {
+		GeneratedAt = os.time(),
+		Heartbeat = {
+			AverageMilliseconds = _average(_heartbeat),
+			PeakMilliseconds = _peak,
+			Samples = #_heartbeat,
+		},
+		MemoryMegabytes = Stats:GetTotalMemoryUsageMb(),
+		Network = _aggregateNetwork(self._network:GetStats()),
+		Counters = table.clone(self._counters),
+		Gauges = table.clone(self._gauges),
+		BootTimings = self._kernel:GetTimings(),
+	}
+end
+
+function DiagnosticsService:Destroy()
+	self._janitor:Destroy()
+	self._heartbeat:Clear()
+	self.Reported:Destroy()
+	table.clear(self._counters)
+	table.clear(self._gauges)
+end
+
+return table.freeze(DiagnosticsService)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX41">
+						<Properties>
+							<string name="Name">NetworkService</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Codec = require(Axiom.Shared.Network.Codec)
+local Config = require(Axiom.Shared.Config)
+local Future = require(Axiom.Shared.Utility.Future)
+local Janitor = require(Axiom.Shared.Utility.Janitor)
+local Protocol = require(Axiom.Shared.Network.Protocol)
+local RateLimiter = require(Axiom.Shared.Utility.RateLimiter)
+local Routes = require(Axiom.Definitions.Routes)
+local Schema = require(Axiom.Shared.Network.Schema)
+local Signal = require(Axiom.Shared.Utility.Signal)
+
+-- Constants
+
+local ERROR_SCHEMA = Schema.Struct({
+	Code = Schema.String(64, 1),
+	Message = Schema.String(512, 1),
+})
+
+local STRIKE_WEIGHT = table.freeze({
+	Malformed = 3,
+	Protocol = 4,
+	Direction = 3,
+	Sequence = 0.5,
+	Rate = 1,
+	Handshake = 1,
+	Middleware = 1,
+})
+
+-- Main
+
+local NetworkService = {}
+NetworkService.__index = NetworkService
+NetworkService.Name = "NetworkService"
+NetworkService.Priority = -1000
+NetworkService.Dependencies = {}
+
+-- Private Methods
+
+local function _newRemote(_className, _name, _parent)
+	local _existing = _parent:FindFirstChild(_name)
+
+	if _existing then
+		assert(_existing:IsA("RemoteEvent") or _existing:IsA("UnreliableRemoteEvent"), _name .. " has an invalid class")
+		return _existing
+	end
+
+	local _remote
+	local _success = pcall(function()
+		_remote = Instance.new(_className)
+	end)
+
+	if not _success then
+		_remote = Instance.new("RemoteEvent")
+		_remote:SetAttribute("AxiomFallback", true)
+	end
+
+	_remote.Name = _name
+	_remote.Parent = _parent
+	return _remote
+end
+
+local function _newSession(_player)
+	return {
+		Player = _player,
+		Token = Random.new():NextInteger(1, 2147483647),
+		Ready = false,
+		LastSequence = {
+			Reliable = nil,
+			Unreliable = nil,
+		},
+		OutgoingSequence = 0,
+		Limiters = {},
+		StrikeScore = 0,
+		StrikeUpdatedAt = os.clock(),
+		ReceivedPackets = 0,
+		ReceivedBytes = 0,
+		SentPackets = 0,
+		SentBytes = 0,
+	}
+end
+
+local function _nextSequence(_session)
+	_session.OutgoingSequence = (_session.OutgoingSequence + 1) % 65536
+	return _session.OutgoingSequence
+end
+
+local function _sendPacket(_self, _player, _route, _payload, _kind, _correlation, _schema)
+	local _session = _self._sessions[_player]
+
+	if not _session then
+		return false, "Player session no longer exists"
+	elseif not _session.Ready and _route.Name ~= "Welcome" then
+		return false, "Player network session is not ready"
+	end
+
+	local _maximumBytes = _route.Channel == "Unreliable" and Config.Network.MaxUnreliableBytes or Config.Network.MaxPacketBytes
+	local _packet = Codec.Encode(_schema or _route.Schema, _payload, {
+		Version = Config.Network.ProtocolVersion,
+		Kind = _kind,
+		RouteId = _route.Id,
+		Sequence = _nextSequence(_session),
+		Correlation = _correlation or 0,
+	}, _maximumBytes)
+
+	local _remote = _route.Channel == "Unreliable" and _self._unreliable or _self._reliable
+	_remote:FireClient(_player, _packet)
+
+	_session.SentPackets += 1
+	_session.SentBytes += buffer.len(_packet)
+	_self.PacketSent:Fire(_player, _route.Name, buffer.len(_packet))
+
+	return true
+end
+
+local function _strike(_self, _player, _category, _reason)
+	local _session = _self._sessions[_player]
+
+	if not _session then
+		return
+	end
+
+	local _now = os.clock()
+	local _elapsed = _now - _session.StrikeUpdatedAt
+	local _weight = STRIKE_WEIGHT[_category] or 1
+
+	_session.StrikeUpdatedAt = _now
+	_session.StrikeScore = math.max(0, _session.StrikeScore - (_elapsed * Config.Network.StrikeDecayPerSecond)) + _weight
+	_self.PacketRejected:Fire(_player, _category, _reason, _session.StrikeScore)
+
+	if _session.StrikeScore >= Config.Network.KickAtStrikeScore then
+		_self._logger:Warn(string.format("%s reached network strike score %.2f: %s", _player.Name, _session.StrikeScore, tostring(_reason)))
+
+		if Config.Network.KickOnAbuse then
+			_player:Kick("Network protocol violation")
+		end
+	end
+end
+
+local function _getLimiter(_session, _route)
+	local _limiter = _session.Limiters[_route.Id]
+
+	if not _limiter then
+		_limiter = RateLimiter.new(
+			_route.Rate or Config.Network.DefaultRate,
+			_route.Burst or Config.Network.DefaultBurst
+		)
+		_session.Limiters[_route.Id] = _limiter
+	end
+
+	return _limiter
+end
+
+local function _runMiddleware(_self, _player, _route, _payload, _metadata)
+	for _, _entry in _self._middleware do
+		local _success, _accepted, _reason = xpcall(_entry.Callback, debug.traceback, _player, _route, _payload, _metadata)
+
+		if not _success then
+			_self._logger:Error("Middleware failed", _accepted)
+			return false, "Middleware failure"
+		elseif _accepted == false then
+			return false, _reason or "Rejected by middleware"
+		end
+	end
+
+	return true
+end
+
+local function _reply(_self, _player, _route, _correlation, _handler)
+	local _result = table.pack(xpcall(_handler, debug.traceback))
+
+	if not _result[1] then
+		_self._logger:Warn(string.format("Request handler %s failed: %s", _route.Name, tostring(_result[2])))
+		_sendPacket(_self, _player, _route, {
+			Code = "HANDLER_ERROR",
+			Message = "The server could not complete this request.",
+		}, Protocol.PacketKind.Error, _correlation, ERROR_SCHEMA)
+		return
+	end
+
+	local _response = _result[2]
+
+	if getmetatable(_response) == Future then
+		local _resolved, _value = _response:Await()
+
+		if not _resolved then
+			_sendPacket(_self, _player, _route, {
+				Code = "REQUEST_REJECTED",
+				Message = string.sub(tostring(_value), 1, 512),
+			}, Protocol.PacketKind.Error, _correlation, ERROR_SCHEMA)
+			return
+		end
+
+		_response = _value
+	end
+
+	local _success, _message = pcall(_sendPacket, _self, _player, _route, _response, Protocol.PacketKind.Response, _correlation, _route.Response)
+
+	if not _success then
+		_self._logger:Warn(string.format("Could not encode response for %s: %s", _route.Name, tostring(_message)))
+		_sendPacket(_self, _player, _route, {
+			Code = "INVALID_RESPONSE",
+			Message = "The server produced an invalid response.",
+		}, Protocol.PacketKind.Error, _correlation, ERROR_SCHEMA)
+	end
+end
+
+local function _handleHandshake(_self, _player, _payload)
+	local _session = _self._sessions[_player]
+
+	if not _session then
+		return
+	end
+
+	if _payload.Protocol ~= Config.Network.ProtocolVersion then
+		_strike(_self, _player, "Protocol", "Handshake protocol does not match")
+		return
+	end
+
+	local _firstHandshake = not _session.Ready
+	_session.Ready = true
+	_session.ClientBuild = _payload.Build
+	_session.ClockSample = _payload.ClientTime
+
+	_sendPacket(_self, _player, _self._routes.ByName.Welcome, {
+		Build = tostring(game.PlaceVersion),
+		ServerTime = workspace:GetServerTimeNow(),
+		Session = _session.Token,
+	}, Protocol.PacketKind.Event, 0)
+
+	if _firstHandshake then
+		_self.ClientReady:Fire(_player, _session.Token)
+	end
+end
+
+local function _dispatch(_self, _player, _route, _payload, _metadata)
+	if _route.Name == "Handshake" then
+		_handleHandshake(_self, _player, _payload)
+		return
+	end
+
+	local _handler = _self._handlers[_route.Name]
+
+	if not _handler then
+		if _route.Kind == "Request" and _metadata.Correlation ~= 0 then
+			_sendPacket(_self, _player, _route, {
+				Code = "NO_HANDLER",
+				Message = "No server handler is registered for this request.",
+			}, Protocol.PacketKind.Error, _metadata.Correlation, ERROR_SCHEMA)
+		else
+			_self._logger:Debug("No handler registered for", _route.Name)
+		end
+
+		return
+	end
+
+	if _route.Kind == "Request" then
+		if _metadata.Correlation == 0 then
+			_strike(_self, _player, "Malformed", "Request is missing a correlation id")
+			return
+		end
+
+		local function _requestHandler()
+			return _handler(_player, _payload, _metadata)
+		end
+
+		local function _respond()
+			_reply(_self, _player, _route, _metadata.Correlation, _requestHandler)
+		end
+
+		task.spawn(_respond)
+	else
+		local function _eventHandler()
+			local _success, _message = xpcall(_handler, debug.traceback, _player, _payload, _metadata)
+
+			if not _success then
+				_self._logger:Warn(string.format("Event handler %s failed: %s", _route.Name, tostring(_message)))
+			end
+		end
+
+		task.spawn(_eventHandler)
+	end
+end
+
+local function _receive(_self, _channel, _player, _packet)
+	local _session = _self._sessions[_player]
+
+	if not _session then
+		return
+	end
+
+	local _metadata, _peekError = Codec.Peek(_packet)
+
+	if not _metadata then
+		_strike(_self, _player, "Malformed", _peekError)
+		return
+	elseif _metadata.Bytes > (_channel == "Unreliable" and Config.Network.MaxUnreliableBytes or Config.Network.MaxPacketBytes) then
+		_strike(_self, _player, "Malformed", "Packet exceeds maximum size")
+		return
+	elseif _metadata.Version ~= Config.Network.ProtocolVersion then
+		_strike(_self, _player, "Protocol", "Packet protocol does not match")
+		return
+	elseif _metadata.Kind ~= Protocol.PacketKind.Event and _metadata.Kind ~= Protocol.PacketKind.Request then
+		_strike(_self, _player, "Direction", "Client sent a server-only packet kind")
+		return
+	end
+
+	local _route = _self._routes.ById[_metadata.RouteId]
+
+	if not _route then
+		_strike(_self, _player, "Protocol", "Unknown route id")
+		return
+	elseif _route.Direction ~= "ClientToServer" then
+		_strike(_self, _player, "Direction", "Client attempted a server-to-client route")
+		return
+	elseif _route.Channel ~= _channel then
+		_strike(_self, _player, "Direction", "Route arrived on the wrong channel")
+		return
+	elseif _route.Kind == "Request" and _metadata.Kind ~= Protocol.PacketKind.Request then
+		_strike(_self, _player, "Protocol", "Request route used as an event")
+		return
+	elseif _route.Kind == "Event" and _metadata.Kind ~= Protocol.PacketKind.Event then
+		_strike(_self, _player, "Protocol", "Event route used as a request")
+		return
+	elseif not _session.Ready and _route.Name ~= "Handshake" then
+		_strike(_self, _player, "Handshake", "Route used before handshake")
+		return
+	end
+
+	if not Protocol.IsNewerSequence(_metadata.Sequence, _session.LastSequence[_channel]) then
+		_strike(_self, _player, "Sequence", "Duplicate or stale packet")
+		return
+	end
+
+	_session.LastSequence[_channel] = _metadata.Sequence
+
+	local _accepted = _getLimiter(_session, _route):TryConsume(_route.Cost)
+
+	if not _accepted then
+		_strike(_self, _player, "Rate", "Route rate limit exceeded: " .. _route.Name)
+		return
+	end
+
+	local _maximumBytes = _channel == "Unreliable" and Config.Network.MaxUnreliableBytes or Config.Network.MaxPacketBytes
+	local _decoded, _payload, _decodedMetadata = Codec.TryDecode(_route.Schema, _packet, _maximumBytes)
+
+	if not _decoded then
+		_strike(_self, _player, "Malformed", _payload)
+		return
+	end
+
+	local _middlewareAccepted, _middlewareReason = _runMiddleware(_self, _player, _route, _payload, _decodedMetadata)
+
+	if not _middlewareAccepted then
+		_strike(_self, _player, "Middleware", _middlewareReason)
+		return
+	end
+
+	_session.ReceivedPackets += 1
+	_session.ReceivedBytes += _metadata.Bytes
+	_self.PacketReceived:Fire(_player, _route.Name, _metadata.Bytes)
+	_dispatch(_self, _player, _route, _payload, _decodedMetadata)
+end
+
+local function _onPlayerAdded(_self, _player)
+	_self._sessions[_player] = _newSession(_player)
+end
+
+local function _onPlayerRemoving(_self, _player)
+	_self._sessions[_player] = nil
+end
+
+-- Constructor
+
+function NetworkService.new()
+	return setmetatable({
+		_kernel = nil,
+		_logger = nil,
+		_routes = nil,
+		_folder = nil,
+		_reliable = nil,
+		_unreliable = nil,
+		_handlers = {},
+		_middleware = {},
+		_sessions = {},
+		_janitor = Janitor.new(),
+		ClientReady = Signal.new(),
+		PacketReceived = Signal.new(),
+		PacketSent = Signal.new(),
+		PacketRejected = Signal.new(),
+	}, NetworkService)
+end
+
+-- Lifecycle Methods
+
+function NetworkService:Init(_kernel)
+	self._kernel = _kernel
+	self._logger = _kernel:GetLogger():Child(self.Name)
+	self._routes = Protocol.MergeRoutes(Routes)
+
+	local _folder = ReplicatedStorage:FindFirstChild(Config.Network.FolderName)
+
+	if not _folder then
+		_folder = Instance.new("Folder")
+		_folder.Name = Config.Network.FolderName
+		_folder.Parent = ReplicatedStorage
+	end
+
+	_folder:SetAttribute("ProtocolVersion", Config.Network.ProtocolVersion)
+	self._folder = _folder
+	self._reliable = _newRemote("RemoteEvent", Config.Network.ReliableName, _folder)
+	self._unreliable = _newRemote("UnreliableRemoteEvent", Config.Network.UnreliableName, _folder)
+end
+
+function NetworkService:Start()
+	local function _reliable(_player, _packet)
+		_receive(self, "Reliable", _player, _packet)
+	end
+
+	local function _unreliable(_player, _packet)
+		_receive(self, "Unreliable", _player, _packet)
+	end
+
+	local function _playerAdded(_player)
+		_onPlayerAdded(self, _player)
+	end
+
+	local function _playerRemoving(_player)
+		_onPlayerRemoving(self, _player)
+	end
+
+	self._janitor:Add(self._reliable.OnServerEvent:Connect(_reliable))
+	self._janitor:Add(self._unreliable.OnServerEvent:Connect(_unreliable))
+	self._janitor:Add(Players.PlayerAdded:Connect(_playerAdded))
+	self._janitor:Add(Players.PlayerRemoving:Connect(_playerRemoving))
+
+	for _, _player in Players:GetPlayers() do
+		_onPlayerAdded(self, _player)
+	end
+end
+
+-- Public Methods
+
+function NetworkService:Register(_routeName, _handler)
+	local _route = assert(self._routes.ByName[_routeName], "Unknown route: " .. tostring(_routeName))
+	assert(_route.Direction == "ClientToServer", "Only inbound routes can register server handlers")
+	assert(not _route.Internal, "Core Axiom routes cannot be overridden")
+	assert(type(_handler) == "function", "Network handler must be a function")
+	assert(self._handlers[_routeName] == nil, "Handler already registered for route: " .. _routeName)
+
+	self._handlers[_routeName] = _handler
+	return self
+end
+
+function NetworkService:Use(_middleware, _priority)
+	assert(type(_middleware) == "function", "Network middleware must be a function")
+
+	table.insert(self._middleware, {
+		Callback = _middleware,
+		Priority = _priority or 0,
+	})
+
+	table.sort(self._middleware, function(_left, _right)
+		return _left.Priority < _right.Priority
+	end)
+
+	return self
+end
+
+function NetworkService:Fire(_player, _routeName, _payload)
+	assert(typeof(_player) == "Instance" and _player:IsA("Player"), "NetworkService:Fire expects a Player")
+
+	local _route = assert(self._routes.ByName[_routeName], "Unknown route: " .. tostring(_routeName))
+	assert(_route.Direction == "ServerToClient", "NetworkService:Fire requires an outbound route")
+	assert(_route.Kind == "Event", "Request routes cannot be fired by the server")
+
+	return _sendPacket(self, _player, _route, _payload, Protocol.PacketKind.Event, 0)
+end
+
+function NetworkService:Broadcast(_routeName, _payload, _predicate)
+	local _sent = 0
+
+	for _, _player in Players:GetPlayers() do
+		if not _predicate or _predicate(_player) then
+			local _success = self:Fire(_player, _routeName, _payload)
+			_sent += _success and 1 or 0
+		end
+	end
+
+	return _sent
+end
+
+function NetworkService:IsReady(_player)
+	local _session = self._sessions[_player]
+	return _session ~= nil and _session.Ready
+end
+
+function NetworkService:GetSession(_player)
+	return self._sessions[_player]
+end
+
+function NetworkService:GetRoutes()
+	return self._routes
+end
+
+function NetworkService:GetStats()
+	local _stats = {}
+
+	for _player, _session in self._sessions do
+		_stats[_player.UserId] = {
+			Ready = _session.Ready,
+			SentPackets = _session.SentPackets,
+			SentBytes = _session.SentBytes,
+			ReceivedPackets = _session.ReceivedPackets,
+			ReceivedBytes = _session.ReceivedBytes,
+			StrikeScore = _session.StrikeScore,
+		}
+	end
+
+	return _stats
+end
+
+function NetworkService:Destroy()
+	self._janitor:Destroy()
+	self.ClientReady:Destroy()
+	self.PacketReceived:Destroy()
+	self.PacketSent:Destroy()
+	self.PacketRejected:Destroy()
+	table.clear(self._handlers)
+	table.clear(self._middleware)
+	table.clear(self._sessions)
+end
+
+return table.freeze(NetworkService)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX42">
+						<Properties>
+							<string name="Name">ReplicationService</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Config = require(Axiom.Shared.Config)
+local Janitor = require(Axiom.Shared.Utility.Janitor)
+local Replica = require(script.Parent.Parent.Data.Replica)
+local Scheduler = require(Axiom.Shared.Utility.Scheduler)
+local Signal = require(Axiom.Shared.Utility.Signal)
+
+-- Main
+
+local ReplicationService = {}
+ReplicationService.__index = ReplicationService
+ReplicationService.Name = "ReplicationService"
+ReplicationService.Priority = -500
+ReplicationService.Dependencies = { "NetworkService" }
+
+-- Private Methods
+
+local function _snapshotPayload(_replica)
+	return {
+		Kind = "Snapshot",
+		Id = _replica.Id,
+		Key = _replica.Key,
+		Revision = _replica.Revision,
+		State = _replica.State,
+	}
+end
+
+local function _flushReplica(_self, _replica)
+	local _operations = _replica._pending
+
+	if #_operations == 0 then
+		return
+	end
+
+	local _maximum = Config.Replication.MaxOperationsPerPacket
+	local _offset = 1
+
+	while _offset <= #_operations do
+		local _last = math.min(#_operations, _offset + _maximum - 1)
+		local _chunk = table.create(_last - _offset + 1)
+
+		for _index = _offset, _last do
+			table.insert(_chunk, _operations[_index])
+		end
+
+		local _payload = {
+			Kind = "Delta",
+			Id = _replica.Id,
+			Key = _replica.Key,
+			BaseRevision = _chunk[1].Revision - 1,
+			Revision = _chunk[#_chunk].Revision,
+			Operations = _chunk,
+		}
+
+		for _player in _replica._subscribers do
+			if _self._network:IsReady(_player) then
+				local _success, _message = pcall(_self._network.Fire, _self._network, _player, "Replica", _payload)
+
+				if not _success then
+					_self._logger:Warn("Replica delta failed", _replica.Key, _message)
+				end
+			end
+		end
+
+		_offset = _last + 1
+	end
+
+	table.clear(_operations)
+end
+
+local function _flush(_self)
+	local _dirty = _self._dirty
+	_self._dirty = {}
+
+	for _replica in _dirty do
+		if not _replica._destroyed then
+			_flushReplica(_self, _replica)
+		end
+	end
+end
+
+local function _clientReady(_self, _player)
+	for _, _replica in _self._byId do
+		if _replica._all then
+			_replica._subscribers[_player] = true
+		end
+
+		if _replica._subscribers[_player] then
+			_self:_SendSnapshot(_replica, _player)
+		end
+	end
+end
+
+local function _playerRemoving(_self, _player)
+	for _, _replica in _self._byId do
+		_replica._subscribers[_player] = nil
+	end
+end
+
+-- Constructor
+
+function ReplicationService.new()
+	return setmetatable({
+		_kernel = nil,
+		_logger = nil,
+		_network = nil,
+		_scheduler = Scheduler.new(),
+		_janitor = Janitor.new(),
+		_byId = {},
+		_byKey = {},
+		_dirty = {},
+		_nextId = 0,
+		ReplicaCreated = Signal.new(),
+		ReplicaDestroyed = Signal.new(),
+	}, ReplicationService)
+end
+
+-- Lifecycle Methods
+
+function ReplicationService:Init(_kernel)
+	self._kernel = _kernel
+	self._logger = _kernel:GetLogger():Child(self.Name)
+	self._network = _kernel:Get("NetworkService")
+
+	local function _flushJob()
+		_flush(self)
+	end
+
+	self._scheduler:Add("ReplicaFlush", Config.Replication.FlushRate, _flushJob, {
+		Priority = -100,
+		MaxCatchUp = 1,
+	})
+end
+
+function ReplicationService:Start()
+	local function _ready(_player)
+		_clientReady(self, _player)
+	end
+
+	local function _removing(_player)
+		_playerRemoving(self, _player)
+	end
+
+	self._janitor:Add(self._network.ClientReady:Connect(_ready))
+	self._janitor:Add(Players.PlayerRemoving:Connect(_removing))
+	self._scheduler:Start()
+
+	for _, _player in Players:GetPlayers() do
+		if self._network:IsReady(_player) then
+			_clientReady(self, _player)
+		end
+	end
+end
+
+-- Internal Methods
+
+function ReplicationService:_MarkDirty(_replica)
+	self._dirty[_replica] = true
+end
+
+function ReplicationService:_SendSnapshot(_replica, _player)
+	if not self._network:IsReady(_player) then
+		return false
+	end
+
+	local _success, _message = pcall(self._network.Fire, self._network, _player, "Replica", _snapshotPayload(_replica))
+
+	if not _success then
+		self._logger:Warn("Replica snapshot failed", _replica.Key, _message)
+		return false
+	end
+
+	return true
+end
+
+function ReplicationService:_SendDestroy(_replica, _player)
+	if self._network:IsReady(_player) then
+		self._network:Fire(_player, "ReplicaDestroy", {
+			Id = _replica.Id,
+		})
+	end
+end
+
+function ReplicationService:_DestroyReplica(_replica)
+	if self._byId[_replica.Id] ~= _replica then
+		return
+	end
+
+	for _player in _replica._subscribers do
+		self:_SendDestroy(_replica, _player)
+	end
+
+	self._byId[_replica.Id] = nil
+	self._byKey[_replica.Key] = nil
+	self._dirty[_replica] = nil
+	self.ReplicaDestroyed:Fire(_replica)
+end
+
+-- Public Methods
+
+function ReplicationService:Create(_key, _initialState, _options)
+	assert(type(_key) == "string" and _key ~= "", "Replica key must be a non-empty string")
+	assert(self._byKey[_key] == nil, "Replica key already exists: " .. _key)
+
+	self._nextId += 1
+	assert(self._nextId <= 4294967295, "Replica id space exhausted")
+
+	local _replica = Replica.new(self, self._nextId, _key, _initialState, _options)
+	self._byId[_replica.Id] = _replica
+	self._byKey[_key] = _replica
+
+	if _replica:IsGlobal() then
+		for _, _player in Players:GetPlayers() do
+			_replica:Subscribe(_player)
+		end
+	end
+
+	self.ReplicaCreated:Fire(_replica)
+	return _replica
+end
+
+function ReplicationService:Get(_keyOrId)
+	if type(_keyOrId) == "number" then
+		return self._byId[_keyOrId]
+	end
+
+	return self._byKey[_keyOrId]
+end
+
+function ReplicationService:GetAll()
+	local _replicas = {}
+
+	for _, _replica in self._byId do
+		table.insert(_replicas, _replica)
+	end
+
+	return _replicas
+end
+
+function ReplicationService:Destroy()
+	self._scheduler:Destroy()
+	self._janitor:Destroy()
+
+	local _replicas = self:GetAll()
+
+	for _, _replica in _replicas do
+		_replica:Destroy()
+	end
+
+	self.ReplicaCreated:Destroy()
+	self.ReplicaDestroyed:Destroy()
+end
+
+return table.freeze(ReplicationService)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+				</Item>
+				<Item class="Folder" referent="RBX43">
+					<Properties>
+						<string name="Name">Tests</string>
+					</Properties>
+					<Item class="ModuleScript" referent="RBX44">
+						<Properties>
+							<string name="Name">Codec.spec</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Codec = require(Axiom.Shared.Network.Codec)
+local Schema = require(Axiom.Shared.Network.Schema)
+
+-- Main
+
+local function _suite(_expect)
+	local _schema = Schema.Struct({
+		Enabled = Schema.Boolean,
+		Name = Schema.String(32, 1),
+		Position = Schema.Vector3,
+		Tags = Schema.Array(Schema.String(16), 8),
+	})
+
+	local _source = {
+		Enabled = true,
+		Name = "Axiom",
+		Position = Vector3.new(10, 20, -5),
+		Tags = { "server", "typed" },
+	}
+
+	local _packet = Codec.Encode(_schema, _source, {
+		Version = 1,
+		Kind = 0,
+		RouteId = 32,
+		Sequence = 42,
+	})
+
+	local _decoded, _metadata = Codec.Decode(_schema, _packet)
+
+	_expect.Equal(_decoded.Name, _source.Name)
+	_expect.Equal(_decoded.Enabled, true)
+	_expect.Equal(_decoded.Position, _source.Position)
+	_expect.Equal(_decoded.Tags[2], "typed")
+	_expect.Equal(_metadata.RouteId, 32)
+	_expect.Equal(_metadata.Sequence, 42)
+
+	_expect.Throws(function()
+		Codec.Encode(_schema, {
+			Enabled = true,
+			Name = string.rep("x", 33),
+			Position = Vector3.zero,
+			Tags = {},
+		})
+	end)
+end
+
+return _suite
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX45">
+						<Properties>
+							<string name="Name">DataGuard.spec</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Imports
+
+local DataGuard = require(script.Parent.Parent.Data.DataGuard)
+
+-- Main
+
+local function _suite(_expect)
+	local _accepted = DataGuard.Validate({
+		Currency = 100,
+		Inventory = { "A", "B" },
+		Settings = {
+			Music = true,
+		},
+	})
+
+	_expect.Truthy(_accepted)
+
+	local _unsupported = DataGuard.Validate({
+		Position = Vector3.zero,
+	})
+
+	_expect.Falsy(_unsupported)
+
+	local _cyclic = {}
+	_cyclic.Self = _cyclic
+	_expect.Falsy(DataGuard.Validate(_cyclic))
+end
+
+return _suite
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX46">
+						<Properties>
+							<string name="Name">Kernel.spec</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Kernel = require(Axiom.Shared.Runtime.Kernel)
+
+-- Main
+
+local function _suite(_expect)
+	local _trace = {}
+
+	local Alpha = {
+		Name = "Alpha",
+		Dependencies = {},
+	}
+	Alpha.__index = Alpha
+
+	function Alpha.new()
+		return setmetatable({}, Alpha)
+	end
+
+	function Alpha.Init()
+		table.insert(_trace, "Alpha.Init")
+	end
+
+	function Alpha.Start()
+		table.insert(_trace, "Alpha.Start")
+	end
+
+	local Beta = {
+		Name = "Beta",
+		Dependencies = { "Alpha" },
+	}
+	Beta.__index = Beta
+
+	function Beta.new()
+		return setmetatable({}, Beta)
+	end
+
+	function Beta.Init()
+		table.insert(_trace, "Beta.Init")
+	end
+
+	function Beta.Start()
+		table.insert(_trace, "Beta.Start")
+	end
+
+	local _kernel = Kernel.new("KernelTest", "None")
+	_kernel:Register(Beta)
+	_kernel:Register(Alpha)
+	_kernel:Boot()
+
+	_expect.Equal(_trace[1], "Alpha.Init")
+	_expect.Equal(_trace[2], "Beta.Init")
+	_expect.Equal(_trace[3], "Alpha.Start")
+	_expect.Equal(_trace[4], "Beta.Start")
+	_expect.Truthy(_kernel("Alpha"))
+	_expect.Equal(_kernel.Beta, _kernel:Get("Beta"))
+
+	_kernel:Shutdown()
+end
+
+return _suite
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX47">
+						<Properties>
+							<string name="Name">RateLimiter.spec</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local RateLimiter = require(Axiom.Shared.Utility.RateLimiter)
+
+-- Main
+
+local function _suite(_expect)
+	local _now = 0
+
+	local function _clock()
+		return _now
+	end
+
+	local _limiter = RateLimiter.new(2, 2, _clock)
+
+	_expect.Truthy(_limiter:TryConsume())
+	_expect.Truthy(_limiter:TryConsume())
+	_expect.Falsy(_limiter:TryConsume())
+
+	_now = 0.5
+	_expect.Truthy(_limiter:TryConsume())
+	_expect.Falsy(_limiter:TryConsume())
+end
+
+return _suite
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX48">
+						<Properties>
+							<string name="Name">StateStore.spec</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local StateStore = require(Axiom.Shared.State.StateStore)
+
+-- Main
+
+local function _suite(_expect)
+	local _store = StateStore.new({
+		Inventory = {
+			Capacity = 10,
+		},
+	}, 4)
+
+	local _original = _store:GetState()
+
+	_store:Apply({
+		Kind = "Set",
+		Path = { "Inventory", "Capacity" },
+		Value = 20,
+		Revision = 5,
+	})
+
+	_expect.Equal(_store:Get({ "Inventory", "Capacity" }), 20)
+	_expect.Equal(_store:GetRevision(), 5)
+	_expect.Equal(_original.Inventory.Capacity, 10)
+
+	_store:Apply({
+		Kind = "Remove",
+		Path = { "Inventory", "Capacity" },
+		Revision = 6,
+	})
+
+	_expect.Equal(_store:Get({ "Inventory", "Capacity" }), nil)
+	_store:Destroy()
+end
+
+return _suite
+]]></ProtectedString>
+						</Properties>
+					</Item>
+					<Item class="ModuleScript" referent="RBX49">
+						<Properties>
+							<string name="Name">TestRunner</string>
+							<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Main
+
+local TestRunner = {}
+TestRunner.__index = TestRunner
+
+-- Private Methods
+
+local function _format(_value)
+	if type(_value) == "string" then
+		return string.format("%q", _value)
+	end
+
+	return tostring(_value)
+end
+
+local function _newAssertions()
+	local _assertions = {}
+
+	function _assertions.Equal(_actual, _expected, _message)
+		assert(_actual == _expected, _message or string.format("Expected %s, received %s", _format(_expected), _format(_actual)))
+	end
+
+	function _assertions.Truthy(_value, _message)
+		assert(_value, _message or "Expected a truthy value")
+	end
+
+	function _assertions.Falsy(_value, _message)
+		assert(not _value, _message or "Expected a falsy value")
+	end
+
+	function _assertions.Throws(_callback, _message)
+		local _success = pcall(_callback)
+		assert(not _success, _message or "Expected callback to throw")
+	end
+
+	return table.freeze(_assertions)
+end
+
+-- Constructor
+
+function TestRunner.new(_logger)
+	return setmetatable({
+		_logger = _logger,
+		_assertions = _newAssertions(),
+	}, TestRunner)
+end
+
+-- Public Methods
+
+function TestRunner:Run(_container)
+	local _passed = 0
+	local _failed = 0
+	local _failures = {}
+	local _modules = {}
+
+	for _, _candidate in _container:GetChildren() do
+		if _candidate:IsA("ModuleScript") and string.match(_candidate.Name, "%.spec$") then
+			table.insert(_modules, _candidate)
+		end
+	end
+
+	table.sort(_modules, function(_left, _right)
+		return _left.Name < _right.Name
+	end)
+
+	for _, _module in _modules do
+		local _loaded, _suite = pcall(require, _module)
+
+		if not _loaded then
+			_failed += 1
+			table.insert(_failures, _module.Name .. ": " .. tostring(_suite))
+			continue
+		end
+
+		local _success, _message = xpcall(_suite, debug.traceback, self._assertions)
+
+		if _success then
+			_passed += 1
+		else
+			_failed += 1
+			table.insert(_failures, _module.Name .. ": " .. tostring(_message))
+		end
+	end
+
+	if _failed > 0 then
+		self._logger:Warn(string.format("Tests: %d passed, %d failed\n%s", _passed, _failed, table.concat(_failures, "\n")))
+	else
+		self._logger:Info(string.format("Tests: %d suites passed", _passed))
+	end
+
+	return {
+		Passed = _passed,
+		Failed = _failed,
+		Failures = _failures,
+	}
+end
+
+return table.freeze(TestRunner)
+]]></ProtectedString>
+						</Properties>
+					</Item>
+				</Item>
+			</Item>
+		</Item>
+		<Item class="Folder" referent="RBX50">
+			<Properties>
+				<string name="Name">StarterPlayer</string>
+			</Properties>
+			<Item class="Folder" referent="RBX51">
+				<Properties>
+					<string name="Name">StarterPlayerScripts</string>
+				</Properties>
+				<Item class="LocalScript" referent="RBX52">
+					<Properties>
+						<string name="Name">AxiomClient</string>
+						<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = require(ReplicatedStorage:WaitForChild("Axiom"))
+local Config = require(ReplicatedStorage.Axiom.Shared.Config)
+local Kernel = require(ReplicatedStorage.Axiom.Shared.Runtime.Kernel)
+
+-- Main
+
+local Runtime = Kernel.new("AxiomClient", Config.Diagnostics.LogLevel)
+Axiom.RegisterRuntime("Client", Runtime)
+Runtime:Load(script.Controllers, false)
+Runtime:Boot()
+]]></ProtectedString>
+						<bool name="Disabled">false</bool>
+					</Properties>
+					<Item class="Folder" referent="RBX53">
+						<Properties>
+							<string name="Name">Controllers</string>
+						</Properties>
+						<Item class="ModuleScript" referent="RBX54">
+							<Properties>
+								<string name="Name">ComponentController</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local ComponentBinder = require(Axiom.Shared.Runtime.ComponentBinder)
+local Signal = require(Axiom.Shared.Utility.Signal)
+
+-- Main
+
+local ComponentController = {}
+ComponentController.__index = ComponentController
+ComponentController.Name = "ComponentController"
+ComponentController.Priority = -300
+ComponentController.Dependencies = {}
+
+-- Constructor
+
+function ComponentController.new()
+	return setmetatable({
+		_kernel = nil,
+		_binders = {},
+		_started = false,
+		Registered = Signal.new(),
+		Unregistered = Signal.new(),
+	}, ComponentController)
+end
+
+-- Lifecycle Methods
+
+function ComponentController:Init(_kernel)
+	self._kernel = _kernel
+end
+
+function ComponentController:Start()
+	self._started = true
+
+	for _, _binder in self._binders do
+		_binder:Start()
+	end
+end
+
+-- Public Methods
+
+function ComponentController:Register(_tag, _class)
+	assert(self._binders[_tag] == nil, "Component tag is already registered: " .. tostring(_tag))
+
+	local _binder = ComponentBinder.new(_tag, _class, self._kernel)
+	self._binders[_tag] = _binder
+
+	if self._started then
+		_binder:Start()
+	end
+
+	self.Registered:Fire(_tag, _binder)
+	return _binder
+end
+
+function ComponentController:Unregister(_tag)
+	local _binder = self._binders[_tag]
+
+	if not _binder then
+		return false
+	end
+
+	self._binders[_tag] = nil
+	self.Unregistered:Fire(_tag, _binder)
+	_binder:Destroy()
+
+	return true
+end
+
+function ComponentController:GetBinder(_tag)
+	return self._binders[_tag]
+end
+
+function ComponentController:Get(_tag, _instance)
+	local _binder = self._binders[_tag]
+	return _binder and _binder:Get(_instance) or nil
+end
+
+function ComponentController:Destroy()
+	local _tags = {}
+
+	for _tag in self._binders do
+		table.insert(_tags, _tag)
+	end
+
+	for _, _tag in _tags do
+		self:Unregister(_tag)
+	end
+
+	self.Registered:Destroy()
+	self.Unregistered:Destroy()
+end
+
+return table.freeze(ComponentController)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX55">
+							<Properties>
+								<string name="Name">NetworkController</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Codec = require(Axiom.Shared.Network.Codec)
+local Config = require(Axiom.Shared.Config)
+local Future = require(Axiom.Shared.Utility.Future)
+local Janitor = require(Axiom.Shared.Utility.Janitor)
+local Protocol = require(Axiom.Shared.Network.Protocol)
+local Routes = require(Axiom.Definitions.Routes)
+local Schema = require(Axiom.Shared.Network.Schema)
+local Signal = require(Axiom.Shared.Utility.Signal)
+
+-- Constants
+
+local ERROR_SCHEMA = Schema.Struct({
+	Code = Schema.String(64, 1),
+	Message = Schema.String(512, 1),
+})
+
+-- Main
+
+local NetworkController = {}
+NetworkController.__index = NetworkController
+NetworkController.Name = "NetworkController"
+NetworkController.Priority = -1000
+NetworkController.Dependencies = {}
+
+-- Private Methods
+
+local function _nextSequence(_self, _channel)
+	_self._sequences[_channel] = (_self._sequences[_channel] + 1) % 65536
+	return _self._sequences[_channel]
+end
+
+local function _nextCorrelation(_self)
+	repeat
+		_self._correlation = (_self._correlation + 1) % 65536
+	until _self._correlation ~= 0 and _self._pending[_self._correlation] == nil
+
+	return _self._correlation
+end
+
+local function _send(_self, _route, _payload, _kind, _correlation)
+	local _channel = _route.Channel
+	local _maximumBytes = _channel == "Unreliable" and Config.Network.MaxUnreliableBytes or Config.Network.MaxPacketBytes
+	local _packet = Codec.Encode(_route.Schema, _payload, {
+		Version = Config.Network.ProtocolVersion,
+		Kind = _kind,
+		RouteId = _route.Id,
+		Sequence = _nextSequence(_self, _channel),
+		Correlation = _correlation or 0,
+	}, _maximumBytes)
+
+	local _remote = _channel == "Unreliable" and _self._unreliable or _self._reliable
+	_remote:FireServer(_packet)
+
+	_self._stats.SentPackets += 1
+	_self._stats.SentBytes += buffer.len(_packet)
+end
+
+local function _welcome(_self, _payload)
+	local _first = not _self._ready
+
+	_self._ready = true
+	_self._session = _payload.Session
+	_self._clockOffset = _payload.ServerTime - workspace:GetServerTimeNow()
+
+	if _first then
+		_self.Ready:Fire(_payload)
+	end
+end
+
+local function _receive(_self, _channel, _packet)
+	local _metadata, _error = Codec.Peek(_packet)
+
+	if not _metadata then
+		_self._logger:Warn("Dropped malformed server packet:", _error)
+		return
+	elseif _metadata.Version ~= Config.Network.ProtocolVersion then
+		_self._logger:Warn("Dropped packet with incompatible protocol")
+		return
+	elseif _metadata.Bytes > (_channel == "Unreliable" and Config.Network.MaxUnreliableBytes or Config.Network.MaxPacketBytes) then
+		_self._logger:Warn("Dropped oversized server packet")
+		return
+	end
+
+	if not Protocol.IsNewerSequence(_metadata.Sequence, _self._lastIncoming[_channel]) then
+		_self._logger:Warn("Dropped duplicate or stale server packet")
+		return
+	end
+
+	_self._lastIncoming[_channel] = _metadata.Sequence
+
+	local _route = _self._routes.ById[_metadata.RouteId]
+
+	if not _route then
+		_self._logger:Warn("Dropped packet with unknown route", _metadata.RouteId)
+		return
+	end
+
+	local _schema
+
+	if _metadata.Kind == Protocol.PacketKind.Response then
+		_schema = _route.Response
+	elseif _metadata.Kind == Protocol.PacketKind.Error then
+		_schema = ERROR_SCHEMA
+	else
+		_schema = _route.Schema
+	end
+
+	if not _schema then
+		_self._logger:Warn("Dropped packet with an invalid route/kind combination")
+		return
+	elseif _metadata.Kind == Protocol.PacketKind.Event and _route.Direction ~= "ServerToClient" then
+		_self._logger:Warn("Dropped event with an invalid direction")
+		return
+	elseif (_metadata.Kind == Protocol.PacketKind.Response or _metadata.Kind == Protocol.PacketKind.Error) and _route.Kind ~= "Request" then
+		_self._logger:Warn("Dropped response for a non-request route")
+		return
+	elseif _route.Channel ~= _channel then
+		_self._logger:Warn("Dropped packet delivered through the wrong channel")
+		return
+	end
+
+	local _maximumBytes = _channel == "Unreliable" and Config.Network.MaxUnreliableBytes or Config.Network.MaxPacketBytes
+	local _success, _payload = Codec.TryDecode(_schema, _packet, _maximumBytes)
+
+	if not _success then
+		_self._logger:Warn("Could not decode", _route.Name, _payload)
+		return
+	end
+
+	_self._stats.ReceivedPackets += 1
+	_self._stats.ReceivedBytes += _metadata.Bytes
+
+	if _metadata.Kind == Protocol.PacketKind.Response or _metadata.Kind == Protocol.PacketKind.Error then
+		local _pending = _self._pending[_metadata.Correlation]
+
+		if not _pending or _pending.Route ~= _route then
+			return
+		end
+
+		_self._pending[_metadata.Correlation] = nil
+
+		if _metadata.Kind == Protocol.PacketKind.Response then
+			_pending.Future:Resolve(_payload)
+		else
+			_pending.Future:Reject(_payload.Code, _payload.Message)
+		end
+
+		return
+	end
+
+	if _route.Name == "Welcome" then
+		_welcome(_self, _payload)
+	end
+
+	local _signal = _self._signals[_route.Name]
+
+	if _signal then
+		_signal:Fire(_payload, _metadata)
+	end
+end
+
+-- Constructor
+
+function NetworkController.new()
+	return setmetatable({
+		_kernel = nil,
+		_logger = nil,
+		_routes = nil,
+		_reliable = nil,
+		_unreliable = nil,
+		_sequences = {
+			Reliable = 0,
+			Unreliable = 0,
+		},
+		_lastIncoming = {
+			Reliable = nil,
+			Unreliable = nil,
+		},
+		_correlation = 0,
+		_pending = {},
+		_signals = {},
+		_ready = false,
+		_session = nil,
+		_clockOffset = 0,
+		_janitor = Janitor.new(),
+		_stats = {
+			SentPackets = 0,
+			SentBytes = 0,
+			ReceivedPackets = 0,
+			ReceivedBytes = 0,
+		},
+		Ready = Signal.new(),
+	}, NetworkController)
+end
+
+-- Lifecycle Methods
+
+function NetworkController:Init(_kernel)
+	self._kernel = _kernel
+	self._logger = _kernel:GetLogger():Child(self.Name)
+	self._routes = Protocol.MergeRoutes(Routes)
+
+	local _folder = ReplicatedStorage:WaitForChild(Config.Network.FolderName, Config.Runtime.LoadTimeout)
+	assert(_folder, "Axiom network folder was not created by the server")
+
+	self._reliable = _folder:WaitForChild(Config.Network.ReliableName, Config.Runtime.LoadTimeout)
+	self._unreliable = _folder:WaitForChild(Config.Network.UnreliableName, Config.Runtime.LoadTimeout)
+	assert(self._reliable and self._unreliable, "Axiom network remotes are unavailable")
+
+	for _, _route in self._routes.Ordered do
+		if _route.Direction == "ServerToClient" then
+			self._signals[_route.Name] = Signal.new()
+		end
+	end
+end
+
+function NetworkController:Start()
+	local function _reliable(_packet)
+		_receive(self, "Reliable", _packet)
+	end
+
+	local function _unreliable(_packet)
+		_receive(self, "Unreliable", _packet)
+	end
+
+	self._janitor:Add(self._reliable.OnClientEvent:Connect(_reliable))
+	self._janitor:Add(self._unreliable.OnClientEvent:Connect(_unreliable))
+
+	local _handshake = self._routes.ByName.Handshake
+	_send(self, _handshake, {
+		Build = tostring(game.PlaceVersion),
+		ClientTime = workspace:GetServerTimeNow(),
+		Protocol = Config.Network.ProtocolVersion,
+	}, Protocol.PacketKind.Event, 0)
+end
+
+-- Public Methods
+
+function NetworkController:Send(_routeName, _payload)
+	local _route = assert(self._routes.ByName[_routeName], "Unknown route: " .. tostring(_routeName))
+	assert(_route.Direction == "ClientToServer", "NetworkController:Send requires an outbound route")
+	assert(_route.Kind == "Event", "Use NetworkController:Request for request routes")
+	assert(not _route.Internal, "Core Axiom routes cannot be sent manually")
+	assert(self._ready, "Axiom network handshake has not completed")
+
+	_send(self, _route, _payload, Protocol.PacketKind.Event, 0)
+end
+
+function NetworkController:Request(_routeName, _payload, _timeout)
+	local _route = assert(self._routes.ByName[_routeName], "Unknown route: " .. tostring(_routeName))
+	assert(_route.Kind == "Request", "Route is not a request: " .. _routeName)
+	assert(not _route.Internal, "Core Axiom routes cannot be requested manually")
+	assert(self._ready, "Axiom network handshake has not completed")
+
+	local _correlation = _nextCorrelation(self)
+	local _future = Future.new()
+
+	self._pending[_correlation] = {
+		Route = _route,
+		Future = _future,
+	}
+
+	_send(self, _route, _payload, Protocol.PacketKind.Request, _correlation)
+
+	local function _expire()
+		local _pending = self._pending[_correlation]
+
+		if _pending then
+			self._pending[_correlation] = nil
+			_pending.Future:Reject("TIMEOUT", "Network request timed out")
+		end
+	end
+
+	task.delay(_timeout or Config.Network.RequestTimeout, _expire)
+	return _future
+end
+
+function NetworkController:On(_routeName, _callback)
+	local _route = assert(self._routes.ByName[_routeName], "Unknown route: " .. tostring(_routeName))
+	assert(_route.Direction == "ServerToClient", "Only inbound routes can be observed")
+	assert(type(_callback) == "function", "Network callback must be a function")
+
+	return self._signals[_routeName]:Connect(_callback)
+end
+
+function NetworkController:IsReady()
+	return self._ready
+end
+
+function NetworkController:GetSession()
+	return self._session
+end
+
+function NetworkController:GetServerTime()
+	return workspace:GetServerTimeNow() + self._clockOffset
+end
+
+function NetworkController:GetStats()
+	return table.clone(self._stats)
+end
+
+function NetworkController:GetRoutes()
+	return self._routes
+end
+
+function NetworkController:Destroy()
+	self._janitor:Destroy()
+
+	for _, _signal in self._signals do
+		_signal:Destroy()
+	end
+
+	for _correlation, _pending in self._pending do
+		self._pending[_correlation] = nil
+		_pending.Future:Reject("SHUTDOWN", "Network controller stopped")
+	end
+
+	self.Ready:Destroy()
+end
+
+return table.freeze(NetworkController)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+						<Item class="ModuleScript" referent="RBX56">
+							<Properties>
+								<string name="Name">ReplicationController</string>
+								<ProtectedString name="Source"><![CDATA[--!optimize 2
+
+-- Roblox Services
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Imports
+
+local Axiom = ReplicatedStorage:WaitForChild("Axiom")
+local Signal = require(Axiom.Shared.Utility.Signal)
+local StateStore = require(Axiom.Shared.State.StateStore)
+
+-- Main
+
+local ReplicationController = {}
+ReplicationController.__index = ReplicationController
+ReplicationController.Name = "ReplicationController"
+ReplicationController.Priority = -500
+ReplicationController.Dependencies = { "NetworkController" }
+
+-- Private Methods
+
+local function _snapshot(_self, _payload)
+	local _store = _self._byId[_payload.Id]
+
+	if _store then
+		_store:Hydrate(_payload.State, _payload.Revision)
+		return
+	end
+
+	_store = StateStore.new(_payload.State, _payload.Revision)
+	_store.Id = _payload.Id
+	_store.Key = _payload.Key
+	_self._byId[_payload.Id] = _store
+	_self._byKey[_payload.Key] = _store
+	_self.ReplicaCreated:Fire(_store)
+end
+
+local function _delta(_self, _payload)
+	local _store = _self._byId[_payload.Id]
+
+	if not _store then
+		_self.Desynced:Fire(_payload.Id, "Delta arrived before snapshot")
+		return
+	elseif _payload.Revision <= _store:GetRevision() then
+		return
+	elseif _payload.BaseRevision ~= _store:GetRevision() then
+		_self.Desynced:Fire(_payload.Id, string.format("Expected revision %d, received base %d", _store:GetRevision(), _payload.BaseRevision))
+		return
+	end
+
+	for _, _operation in _payload.Operations do
+		_store:Apply(_operation)
+	end
+end
+
+local function _replica(_self, _payload)
+	if _payload.Kind == "Snapshot" then
+		_snapshot(_self, _payload)
+	elseif _payload.Kind == "Delta" then
+		_delta(_self, _payload)
+	else
+		_self._logger:Warn("Unknown replica payload kind", _payload.Kind)
+	end
+end
+
+local function _destroyReplica(_self, _payload)
+	local _store = _self._byId[_payload.Id]
+
+	if not _store then
+		return
+	end
+
+	_self._byId[_payload.Id] = nil
+	_self._byKey[_store.Key] = nil
+	_self.ReplicaDestroyed:Fire(_store)
+	_store:Destroy()
+end
+
+-- Constructor
+
+function ReplicationController.new()
+	return setmetatable({
+		_kernel = nil,
+		_logger = nil,
+		_network = nil,
+		_byId = {},
+		_byKey = {},
+		_connections = {},
+		ReplicaCreated = Signal.new(),
+		ReplicaDestroyed = Signal.new(),
+		Desynced = Signal.new(),
+	}, ReplicationController)
+end
+
+-- Lifecycle Methods
+
+function ReplicationController:Init(_kernel)
+	self._kernel = _kernel
+	self._logger = _kernel:GetLogger():Child(self.Name)
+	self._network = _kernel:Get("NetworkController")
+
+	local function _onReplica(_payload)
+		_replica(self, _payload)
+	end
+
+	local function _onDestroy(_payload)
+		_destroyReplica(self, _payload)
+	end
+
+	table.insert(self._connections, self._network:On("Replica", _onReplica))
+	table.insert(self._connections, self._network:On("ReplicaDestroy", _onDestroy))
+end
+
+-- Public Methods
+
+function ReplicationController:Get(_keyOrId)
+	if type(_keyOrId) == "number" then
+		return self._byId[_keyOrId]
+	end
+
+	return self._byKey[_keyOrId]
+end
+
+function ReplicationController:Await(_key, _timeout)
+	local _existing = self._byKey[_key]
+
+	if _existing then
+		return _existing
+	end
+
+	local _thread = coroutine.running()
+	local _connection
+	local _completed = false
+
+	local function _created(_store)
+		if not _completed and _store.Key == _key then
+			_completed = true
+			_connection:Disconnect()
+			task.spawn(_thread, _store)
+		end
+	end
+
+	_connection = self.ReplicaCreated:Connect(_created)
+
+	local function _expire()
+		if not _completed then
+			_completed = true
+			_connection:Disconnect()
+			task.spawn(_thread, nil)
+		end
+	end
+
+	task.delay(_timeout or 10, _expire)
+	return coroutine.yield()
+end
+
+function ReplicationController:GetAll()
+	local _stores = {}
+
+	for _, _store in self._byId do
+		table.insert(_stores, _store)
+	end
+
+	return _stores
+end
+
+function ReplicationController:Destroy()
+	for _, _connection in self._connections do
+		_connection:Disconnect()
+	end
+
+	for _, _store in self._byId do
+		_store:Destroy()
+	end
+
+	self.ReplicaCreated:Destroy()
+	self.ReplicaDestroyed:Destroy()
+	self.Desynced:Destroy()
+	table.clear(self._connections)
+	table.clear(self._byId)
+	table.clear(self._byKey)
+end
+
+return table.freeze(ReplicationController)
+]]></ProtectedString>
+							</Properties>
+						</Item>
+					</Item>
+				</Item>
+			</Item>
+		</Item>
+	</Item>
+</roblox>
